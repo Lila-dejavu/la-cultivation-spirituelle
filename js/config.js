@@ -2,8 +2,8 @@
 "use strict";
 const CODEX_KEY="lingxiu-deaths-codex-v1";
 const SAVE_KEY="lingxiu-remake-chapter1-v1";
-// v0.4.11：戰棋身分一眼可辨（腳下名牌護・/敵・＋陣營底座＋棋盤上方目標列）；模組引用帶 ?v=0.4.11。
-const VERSION="Chapter 2 v0.4.11";
+// v0.5.0 示範章預覽（未推送）：五維增減與門檻、銅錢錢包、客棧日常三空檔、夜襲簡報與身分卡；模組引用帶 ?v=0.5.0。
+const VERSION="Chapter 2 v0.5.0";
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

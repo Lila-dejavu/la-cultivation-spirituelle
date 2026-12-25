@@ -61,8 +61,15 @@ function openCodex(){
   const unlocked=new Set(codex.unlocked);
   const detail=selectedCodexId&&unlocked.has(selectedCodexId)?DEATH_ENDINGS[selectedCodexId]:null;
   const detailEntry=selectedCodexId?DEATH_CODEX.find(d=>d.id===selectedCodexId):null;
+  const keyChoices=["village","activity","beast","equipment","ask","guest","depart"].filter(k=>state.choices[k]).length
+    +(state.innDays||[]).length+(state.streetBuy?1:0);
+  const endings=[state.completed?"第一章完":"",state.completedChapter2?"第二章完":""].filter(Boolean);
   $("#codexContent").innerHTML=
-    `<p class="muted">已解鎖 ${codex.unlocked.length} / 100。未解鎖的只留墨影與線索，不劇透。</p>`+
+    `<div class="codex-detail"><h3>未竟結局與關鍵選擇</h3>
+     <p class="muted">正常遊玩也會累積：已完成 ${endings.length?endings.join("、"):"尚無章末"}・關鍵選擇 ${keyChoices} 個・故事卷軸 ${state.unlocked.length} 頁。</p>
+     <p>${esc(endingDirectionLine())}</p>
+     <p class="muted">下面的「一百種死法」是另一種收集：走過死亡才解鎖。是否保留這個收集方式，等作者決定；它不影響正常通關進度。</p></div>
+     <p class="muted">死法已解鎖 ${codex.unlocked.length} / 100。未解鎖的只留墨影與線索，不劇透。</p>`+
     (detail?`<div class="codex-detail"><div class="meta">第 ${detailEntry.id} 種・${esc(detailEntry.category)}・${esc(detailEntry.rarity)}</div><h3>${esc(detail.title)}</h3>${detail.body.map(par=>`<p>${esc(par)}</p>`).join("")}<div class="epitaph">${esc(detail.epitaph)}</div><p>${esc(detail.survivors)}</p></div>`:"")+
     `<div class="codex-grid">`+DEATH_CODEX.map(d=>{
       const open=unlocked.has(d.id);

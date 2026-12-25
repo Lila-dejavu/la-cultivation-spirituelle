@@ -13,8 +13,8 @@
 // 夜襲是搜查者強行搜店、抓人滅口，清河被逼護送撤離，不是主動殺人；屋頂是夜襲時踩壞的，
 // 所以天亮後才有「留下來修屋頂」的選擇。小灰街市時留在客棧後院養傷，夜裡在柴房。
 "use strict";
-const CHAPTER2_SCENE_ORDER=["c2inn","c2ask","c2street","c2night","c2battle","c2dawn"];
-const CHAPTER2_SCENE_HEADINGS={c2inn:"客棧的清晨",c2ask:"後堂的兩件事",c2street:"小鎮街市",c2night:"後門的敲門聲",c2battle:"客棧夜襲",c2dawn:"天亮以後"};
+const CHAPTER2_SCENE_ORDER=["c2inn","c2ask","c2days","c2street","c2night","c2battle","c2dawn"];
+const CHAPTER2_SCENE_HEADINGS={c2inn:"客棧的清晨",c2ask:"後堂的兩件事",c2days:"客棧的空檔",c2street:"小鎮街市",c2night:"後門的敲門聲",c2battle:"客棧夜襲",c2dawn:"天亮以後"};
 Object.assign(SCENE_HEADINGS,CHAPTER2_SCENE_HEADINGS);
 const ALL_SCENE_ORDER=[...NOVEL_SCENE_ORDER,...CHAPTER2_SCENE_ORDER];
 const SCENE_CHAPTER={};
@@ -257,6 +257,97 @@ function addSeg2(s){CHAPTER2_SEGMENTS[s.id]=s;return s;}
   "清河躲在後堂門邊，想起白天追問袖口紋路時柳娘的話：恭敬不等於安全，記住紋路，遠遠看見就避開，別自己撞上去問。如今那紋路就在眼前，領頭的人說話客氣，眼神銳利，和柳娘說的一模一樣。清河把呼吸放得更輕，握緊懷裡的碎塊。他沒有衝出去問來歷，他記住了柳娘的話，也記住了母親是擋在他前面的人。今夜，他要學著在危險面前先看清楚，再決定怎麼護人。"),
 ].forEach(addSeg2);
 
+
+// ---------- v0.5.0 示範章新增段落：客棧日常三個空檔、街市花費、夜襲戰前簡報 ----------
+// 日常是《活俠傳》式豐富劇情的來源：時間花在哪，人格/關係/知識/銅錢就往哪累積，
+// 夜襲必然發生，但依累積狀態出不同條件。銅錢是真錢包：起始 300 文（布包碎銀），
+// 打聽消息與街市購物要花錢，幫工與賣藥草有收入，買得起一兩樣、買不起全部。
+[
+ seg("v1c02-days-open","c2days","main",
+  "後堂的話說完，柳娘擺擺手：「鹽和油傍晚再買不遲。下午這幾個空檔，你自己安排——幫我做事、去街上聽消息、陪你的小獸，或者去後山採點藥草換錢。日子怎麼過，人就怎麼長，你自己選。」你摸了摸布包裡的碎銀，約三百文。這是你全部的盤纏。",
+  "後堂的話說完，柳娘擺擺手，說鹽和油傍晚再買不遲，下午這幾個空檔由清河自己安排：幫她做事、去街上聽消息、陪那隻小獸，或者去後山採點藥草換錢。她說，日子怎麼過，人就怎麼長，你自己選。清河摸了摸布包裡的碎銀，約莫三百文，是母親留給他的全部盤纏，夠吃幾頓飯、住幾夜店，卻不夠僱車。他第一次覺得，這三百文怎麼花，也是一種選擇。"),
+ seg("v1c02-days-close","c2days","main",
+  "日頭偏西，空檔用完了。你回客棧拿買鹽買油的銅錢，柳娘看了你一眼，沒問你下午去了哪裡，只說：「傍晚街上人多，錢收好，話少說。」",
+  "日頭偏西，下午的空檔用完了。清河回客棧拿買鹽買油的銅錢，柳娘看了他一眼，沒問他下午去了哪裡，只說傍晚街上人多，錢收好，話少說。清河點點頭，把布包繫緊。這一個下午他做了什麼、沒做什麼，都已經成了這一世的一部分，往後的日子會慢慢回收。"),
+]
+.concat((function(){
+  const acts={
+    help:{play:"你留在客棧幫柳娘挑水劈柴、擦桌子、給住客送熱水。柳娘嘴上嫌你手腳慢，卻把灶上留的熱餅推給你，說：「你娘把你教得好。手腳勤的人，走到哪裡都有飯吃。」",
+      playAgain:"你又留在客棧幫忙。柳娘這回沒嫌你慢，收工時塞給你三十文跑腿錢：「拿著。幫忙是幫忙，工錢是工錢，山外就這個規矩。」你推辭不過，收下了。",
+      novel:"清河留在客棧幫柳娘挑水劈柴、擦桌子、給住客送熱水。他手腳不算快，卻做得仔細，柴劈得整齊，水缸挑滿了還順手把灶房的地掃了。柳娘嘴上嫌他慢，卻把灶上留的熱餅推給他，說你娘把你教得好，手腳勤的人，走到哪裡都有飯吃。清河吃著餅，心裡踏實了一點：原來在山外，肯做事的人，也能換來一頓飯和一句好話。",
+      novelAgain:"清河又留在客棧幫忙。這一回柳娘沒嫌他慢，收工時塞給他三十文跑腿錢，說幫忙是幫忙，工錢是工錢，山外就這個規矩。清河推辭不過，收下了。三十文不多，卻是他靠自己雙手掙到的第一筆錢，揣在懷裡，比碎銀還沉一點。"},
+    gossip:{play:"你去街市茶攤，花八十文請走南闖北的行商喝茶，聽他說鎮上的事。他壓低聲音：「這幾天有生面孔在鎮上轉，袖口繡青紋，專打聽山裡來的消息。還有，客棧後巷那條路，通到收攤的人群裡，真有事，往那裡走最安全。」你把這話記在心裡。",
+      playAgain:"你又去茶攤，花四十文續了一壺茶。行商說起東邊集市收消息的價錢，又說：「青紋袖口的人，領頭的最客氣，也最不好惹。他們抓人講究活口，一般不當街殺人。」你聽得後背發涼。",
+      novel:"清河去街市茶攤，花八十文請一個走南闖北的行商喝茶，聽他說鎮上的事。八十文是他盤纏的四分之一還多，他付錢時手有點抖。行商壓低聲音，說這幾天有生面孔在鎮上轉，袖口繡著青紋，專打聽山裡來的消息；又說客棧後巷那條路通到收攤的人群裡，真有事，往那裡走最安全，人多，他們不敢追。清河把這話一字一句記在心裡。他想，山外的消息是要花錢買的，母親說得對，活下去，才找得到人。",
+      novelAgain:"清河又去了茶攤，花四十文續了一壺茶。行商說起東邊集市收山裡消息的價錢，又提醒他：青紋袖口的人，領頭的最客氣，也最不好惹，他們抓人講究活口，一般不當街殺人，搜店也是先禮後兵。清河聽得後背發涼，茶都涼了也沒喝完。他把這些話收好，像收好一把還用不上的鑰匙。"},
+    train:{play:"你在後院陪小灰，照母親教的呼吸法慢慢吐氣，又拿柴刀比劃了幾下劈砍的架勢。小灰傷腿還不能跑，卻學著你的樣子豎起耳朵。你想，真有事的時候，至少不能連刀都握不穩。",
+      playAgain:"你又在後院陪小灰練呼吸、比劃刀勢。這一回手穩多了，呼吸也沉得下去。小灰蹭了蹭你的手，像在說：可以了，我們一起。",
+      novel:"清河在後院陪小灰，照母親教的呼吸法慢慢吐氣，又拿柴刀比劃了幾下劈砍的架勢。他沒學過武功，動作笨拙，可他想，真有事的時候，至少不能連刀都握不穩。小灰傷腿還不能跑，卻學著他的樣子豎起耳朵，喉嚨裡擠出細細的警告聲。清河摸摸牠的頭，心裡那點慌，慢慢沉了下去。",
+      novelAgain:"清河又在後院陪小灰練呼吸、比劃刀勢。這一回手穩多了，呼吸也沉得下去，柴刀劈下去有了點風聲。小灰蹭了蹭他的手，眼睛亮亮的，像在說可以了，我們一起。清河笑了笑，把刀收好。他不知道夜裡會發生什麼，只知道自己比昨天多準備了一點。"},
+    herb:{play:"你去後山採藥草，憑葉邊細齒認出止血草，採了一小把，又摘了些能賣的山貨。回鎮上藥鋪賣掉，得了三十文，止血草自己留了一份。藥鋪老闆說：「小兄弟認得草？這年頭認得草的人不多了。」",
+      playAgain:"你又去後山採藥。這回認得更快，賣了二十文，止血草也多備了一份。藥鋪老闆記住了你，說往後有好藥草，先拿來給他看。",
+      novel:"清河去後山採藥草，憑母親教的法子，用指腹摸葉邊的細齒，認出止血草，採了一小把，又摘了些能賣的山貨。回鎮上藥鋪賣掉，得了三十文，止血草自己留了一份，用濕布包好。藥鋪老闆多看了他一眼，說小兄弟認得草，這年頭認得草的人不多了。清河把三十文收好，心裡想，母親教他的本事，走到山外也能換飯吃，也能救人。",
+      novelAgain:"清河又去後山採藥。這一回他認得更快，哪片坡上長止血草、哪叢草有毒，心裡都有數。山貨賣了二十文，止血草也多備了一份。藥鋪老闆記住了他，說往後有好藥草，先拿來給我看。清河點點頭。靠本事掙錢的感覺，和靠人接濟不一樣，腰桿能直一點。"}
+  };
+  const out=[];
+  for(let slot=1;slot<=3;slot++)for(const act of Object.keys(acts)){
+    out.push(seg("v1c02-day"+slot+"-"+act,"c2days","branch",acts[act].play,acts[act].novel));
+    if(slot>1)out.push(seg("v1c02-day"+slot+"-"+act+"-again","c2days","branch",acts[act].playAgain,acts[act].novelAgain));
+  }
+  return out;
+})())
+.concat([
+ seg("v1c02-days-close-heart","c2days","reaction",
+  "柳娘看著你忙了一下午的背影，忽然說：「你這孩子，心軟，又不肯退。你娘說得沒錯。山外的人最怕這種人，也最敬這種人。晚上睡覺，門閂記得插好。」你點點頭，沒聽懂她話裡的擔心。",
+  "柳娘看著清河忙了一下午的背影，忽然說，你這孩子，心軟，又不肯退，你娘說得沒錯，山外的人最怕這種人，也最敬這種人。晚上睡覺，門閂記得插好。清河點點頭，沒有聽懂她話裡的擔心。柳娘轉身回了大堂，算盤聲很快又響起來，只是那天晚上，她多留了一盞燈在後院。"),
+ seg("v1c02-street-buy-ration","c2street","branch",
+  "買完鹽和油，你在糧店門口站了一會兒，花五十文買了兩份乾糧，塞進布包。往東三天的路，餓著肚子是走不完的。柳娘的餅會吃完，自己的糧要自己備。",
+  "買完鹽和油，清河在糧店門口站了一會兒，花五十文買了兩份乾糧，塞進布包。五十文不便宜，他算了又算，還是買了。往東三天的路，餓著肚子是走不完的，柳娘的餅會吃完，自己的糧要自己備。母親說飯要吃，路要慢慢走，他記著。"),
+ seg("v1c02-street-buy-medicine","c2street","branch",
+  "買完鹽和油，你去藥鋪花六十文買了一包傷藥。夥計問給誰用，你說：「家裡有人受傷。」小灰的傷腿還沒好全，夜裡若再有事，藥不能缺。",
+  "買完鹽和油，清河去藥鋪花六十文買了一包傷藥。夥計問給誰用，他說家裡有人受傷，沒有多說。小灰的傷腿還沒好全，母親留的傷藥也快用完了，夜裡若再有事，藥不能缺。六十文花出去，他心裡反而踏實：錢留著是錢，花在要緊處，是命。"),
+ seg("v1c02-street-buy-save","c2street","branch",
+  "買完鹽和油，你什麼也沒再買。糧店的乾糧、藥鋪的傷藥都看了看，又把手收回來。三百文要走三天的路，往東還不知道有什麼等著，錢得留著。",
+  "買完鹽和油，清河什麼也沒再買。糧店的乾糧、藥鋪的傷藥他都看了看，又把手收回來。三百文要走三天的路，往東還不知道有什麼等著，集市上買消息也要錢，錢得留著。他摸了摸布包，轉身回客棧。省錢也是一種本事，只是心裡總有點空。"),
+ seg("v1c02-battle-brief-hide","c2battle","reaction",
+  "柳娘壓低聲音，話說得又快又清楚：「聽好。那個人是誰，我不知道，你也不知道——他不報名，是怕連累我們。但他袖口沒有青紋，追他的人袖口有，這就夠了：追他的人，和帶走你娘的人，是同一夥。護住他，就是護住一條線索。搜查者要的是活口，抓回去問話，所以他們會先抓他、再抓我滅口。你要做的，是把我和他都送到巷口——街上人多，他們不敢當街動手。若是他被拖走，線索就斷了；若是我倒下，這客棧也完了。」",
+  "柳娘壓低聲音，話說得又快又清楚。她說，那個人是誰，我不知道，你也不知道，他不報名，是怕連累我們；但他袖口沒有青紋，追他的人袖口有，這就夠了，追他的人和帶走清河母親的人是同一夥。護住他，就是護住一條線索。搜查者要的是活口，抓回去問話，所以會先抓他，再抓柳娘滅口。清河要做的，是把柳娘和客人都送到巷口，街上人多，他們不敢當街動手。若客人被拖走，線索就斷了；若柳娘倒下，這客棧也完了。清河握緊刀，點了點頭。他終於知道自己在護誰、敵人為什麼來、輸了會失去什麼。"),
+ seg("v1c02-battle-brief-ignore","c2battle","reaction",
+  "柳娘臉色發白，話卻說得清楚：「聽好。敲門的人已經被他們拿住了，他們還上門搜店，是怕他把東西藏在這裡，或者怕我們聽見了什麼。領頭的袖口有青紋——和帶走你娘的人一樣。他們要滅口，也要搜東西。你要做的，是把我送到巷口，街上人多，他們不敢追。若是我倒下，這客棧就完了，你也走不掉。」",
+  "柳娘臉色發白，話卻說得清楚。敲門的人已經被搜查者拿住了，他們還上門搜店，是怕那人把東西藏在這裡，或者怕客棧裡的人聽見了什麼。領頭的袖口有青紋，和帶走清河母親的人一樣。他們要滅口，也要搜東西。清河要做的，是把柳娘送到巷口，街上人多，他們不敢追。若柳娘倒下，這客棧就完了，他也走不掉。清河握緊刀，站在柳娘前面。沒開門的那扇門，今夜還是找上門來了。"),
+ seg("v1c02-battle-brief-intel","c2battle","reaction",
+  "你想起茶攤行商的話：青紋袖口的人抓人講究活口，領頭的最客氣也最不好惹；客棧後巷通到收攤的人群，往那裡走最安全。你提前知道了他們的意圖——先抓人，不當街殺人——心裡反而穩了些。",
+  "清河想起茶攤行商的話：青紋袖口的人抓人講究活口，領頭的最客氣也最不好惹；客棧後巷通到收攤的人群，往那裡走最安全，人多，他們不敢追。八十文買來的消息，這時候派上了用場。他提前知道了搜查者的意圖，先抓人，不當街殺人，心裡反而穩了些。山外的消息是要花錢的，他今天學到了。")
+]).forEach(addSeg2);
+
+
+[
+ seg("v1c02-ask-curiosity-high","c2ask","reaction",
+  "你追問完還不肯走，又問柳娘：「青紋是繡的還是畫的？領頭的人說話是什麼口音？」柳娘盯著你看了一會兒，說：「你這孩子，問得比大人還細。記住，問得多是好事，問錯人就是禍事。」她還是把記得的都告訴了你。",
+  "清河追問完還不肯走，又問柳娘，青紋是繡的還是畫的，領頭的人說話是什麼口音，母親離開時穿什麼衣裳。柳娘盯著他看了一會兒，說你這孩子，問得比大人還細，記住，問得多是好事，問錯人就是禍事。她還是把記得的都告訴了他。清河把這些細節收好，像收好一張還看不懂的地圖。"),
+ seg("v1c02-days-vigor-high","c2days","ambient",
+  "忙了一下午，你不覺得累，挑水時還能跟夥計說笑。柳娘說：「山裡長大的孩子就是結實。今晚若有什麼事，你這身力氣用得上。」",
+  "忙了一下午，清河不覺得累，挑水時還能跟夥計說笑，柴劈得又快又齊。柳娘說，山裡長大的孩子就是結實，今晚若有什麼事，你這身力氣用得上。清河擦了擦汗，沒把這話放在心上。"),
+ seg("v1c02-days-vigor-low","c2days","ambient",
+  "忙了一下午，你手腳發軟，坐在柴堆邊喘氣。柳娘遞來一碗粥：「吃。身子單薄就別硬撐，夜裡好好睡，別逞強。」你小口小口喝著，心裡有點不服氣。",
+  "忙了一下午，清河手腳發軟，坐在柴堆邊喘氣，柴刀都快握不穩。柳娘遞來一碗粥，說吃，身子單薄就別硬撐，夜裡好好睡，別逞強。清河小口小口喝著，心裡有點不服氣，又不得不承認她說得對。"),
+ seg("v1c02-days-curiosity-low","c2days","callback",
+  "柳娘問你下午聽見什麼新鮮事，你搖搖頭。鎮上的事、山外的規矩，你都沒多問。柳娘說：「不多問也好，活得久。只是你娘的事，總要有人去問。」你低下頭，沒接話。",
+  "柳娘問清河下午聽見什麼新鮮事，他搖搖頭。鎮上的事、山外的規矩，他都沒多問，日子怎麼過就怎麼過。柳娘說，不多問也好，活得久，只是你娘的事，總要有人去問。清河低下頭，沒接話。這句話像一根小刺，留在心裡。"),
+ seg("v1c02-street-wit-low","c2street","ambient",
+  "街口差役多看了你兩眼，你才發現自己把碎銀攥在手心裡，太顯眼了。你趕緊把錢收進布包，學著旁人的樣子慢慢走。山外的規矩，要一件一件學。",
+  "街口差役多看了清河兩眼，他才發現自己把碎銀攥在手心裡，太顯眼了。他趕緊把錢收進布包，學著旁人的樣子慢慢走，不東張西望。山外的規矩，要一件一件學，他今天學了第一件：錢不露白，話不說滿。"),
+ seg("v1c02-night-courage-low","c2night","reaction",
+  "你躲在後堂門邊，腿肚子直抖，刀握在手裡全是汗。你想起自己一路退讓的樣子，心裡發虛：真打起來，你擋得住嗎？小灰靠著你的腳，喉嚨裡擠出細細的警告聲，像在替你壯膽。",
+  "清河躲在後堂門邊，腿肚子直抖，刀握在手裡全是汗。他想起自己一路退讓的樣子，心裡發虛：真打起來，他擋得住嗎？小灰靠著他的腳，喉嚨裡擠出細細的警告聲，像在替他壯膽。清河深吸一口氣，照母親教的慢慢吐出來。怕歸怕，柳娘還在前面，他不能退。"),
+ seg("v1c02-battle-wit-high","c2battle","callback",
+  "你一眼看清大堂的格局：桌椅能擋人，櫃檯是死角，後巷口最窄，一個人就能守住。你心裡有了數，腳步反而穩了。",
+  "清河一眼看清大堂的格局：桌椅能擋人，櫃檯是死角，後巷口最窄，一個人就能守住，搜查者從前門進來，繞後院的要多走十幾步。他心裡有了數，腳步反而穩了。山裡看獸跡的本事，到了山外，原來也能用來看人。"),
+ seg("v1c02-dawn-compassion-low","c2dawn","ambient",
+  "天亮後你收拾布包，動作很快。柳娘說：「你這孩子，心腸越來越硬了。硬有硬的好處，活得久。只是別硬到連你娘都認不出你。」你背起布包，沒回頭。",
+  "天亮後清河收拾布包，動作很快，不想多停留。柳娘站在櫃檯後說，你這孩子，心腸越來越硬了，硬有硬的好處，活得久，只是別硬到連你娘都認不出你。清河背起布包，沒回頭。這句話他記下了，雖然還不知道該拿它怎麼辦。")
+].forEach(addSeg2);
+
 // ---------- 型別化架構（第二章）：關係/記憶/伏筆/槽位/狀態綱要/段落卡 ----------
 // 依最低錯誤率規程：先卡後文——每段在 arch2 宣告段落卡（目的、場景時鐘、知識變化、
 // 與前後段的因果句、提及檢查），遊玩/小說文本由同一張卡寫出；新增狀態先登記
@@ -289,6 +380,8 @@ const CHAPTER2_FORESHADOWING={
   "inn-rule":{label:"不問來歷的規矩",plantSegments:["v1c02-ask-close"],payoffSegments:["v1c02-night-hide","v1c02-night-ignore","v1c02-dawn-farewell-hide-early","v1c02-dawn-farewell-ignore-early","v1c02-dawn-farewell-hide-late","v1c02-dawn-farewell-ignore-late"],missedSegments:[],openAfterChapter:true,note:"規矩與心軟的拉扯，之後章節反覆驗證。"},
   "wooden-token":{label:"無字木牌",plantSegments:["v1c02-dawn-token"],payoffSegments:[],missedSegments:["v1c02-night-ignore","v1c02-battle-result-guest-taken","v1c02-battle-result-liu-hurt-hide"],openAfterChapter:true,note:"只是人情與便利的額外回響，不是身份門票：客人身份線之後由主線送達（搜查者/集市消息），沒拿到木牌也接得回去；木牌只讓相認更容易。"},
   "old-cloak-route-pass":{label:"舊斗篷與舊路引",plantSegments:["v1c02-dawn-stay"],payoffSegments:[],missedSegments:["v1c02-dawn-leave"],openAfterChapter:true,note:"只是便利與柳娘舊路的回響，不是通行門票：之後查問路段主線另有通過方式，沒拿到斗篷路引也走得過去，只是不方便、要多花代價。"},
+  "searcher-intel":{label:"茶攤買來的搜查者消息",plantSegments:["v1c02-day1-gossip","v1c02-day2-gossip","v1c02-day2-gossip-again","v1c02-day3-gossip","v1c02-day3-gossip-again"],payoffSegments:["v1c02-battle-brief-intel"],missedSegments:[],openAfterChapter:false,note:"花錢買的消息在夜襲回收：提前知道意圖與後巷路線。"},
+  "inn-backdoor":{label:"幫柳娘做事換來的信任",plantSegments:["v1c02-day1-help","v1c02-day2-help","v1c02-day2-help-again","v1c02-day3-help","v1c02-day3-help-again"],payoffSegments:[],missedSegments:[],openAfterChapter:true,note:"日常幫工累積的信任，夜襲時柳娘願意把話說全、指後巷出路。"},
   "market-news":{label:"散修集市收山裡消息",plantSegments:["v1c02-dawn-market-stay","v1c02-dawn-market-leave"],payoffSegments:[],missedSegments:[],openAfterChapter:true,note:"第三、四章鉤子：有人打聽青溪村口音。"}
 };
 const CHAPTER2_FORESHADOW_EXTENSIONS={
@@ -316,10 +409,11 @@ const STORY_FORESHADOWING=(function(){
 })();
 const CHAPTER2_SLOT_BUDGETS={
   c2inn:{branch:0,reaction:2,callback:2,ambient:1},
-  c2ask:{branch:1,reaction:1,callback:1,ambient:1},
-  c2street:{branch:0,reaction:1,callback:1,ambient:1},
-  c2night:{branch:1,reaction:2,callback:2,ambient:1},
-  c2battle:{branch:1,reaction:1,callback:1,ambient:1},
+  c2ask:{branch:1,reaction:2,callback:1,ambient:1},
+  c2street:{branch:1,reaction:1,callback:1,ambient:2},
+  c2night:{branch:1,reaction:3,callback:2,ambient:1},
+  c2days:{branch:3,reaction:1,callback:1,ambient:1},
+  c2battle:{branch:1,reaction:3,callback:1,ambient:1},
   c2dawn:{branch:1,reaction:2,callback:2,ambient:1}
 };
 const STORY_SLOT_BUDGETS={...CHAPTER1_SLOT_BUDGETS,...CHAPTER2_SLOT_BUDGETS};
@@ -346,7 +440,15 @@ const CHAPTER2_STATE_BUDGET={
   "flag.fragmentShownSearchers":{setter:"夜襲戰棋使用碎塊技能",checker:"之後追兵線",payoff:"搜查者可能記住碎塊",expiry:"本世不失效"},
   "flag.marketNewsEarly":{setter:"天亮就走分支段效果",checker:"market 回響段",payoff:"較新集市消息",expiry:"消息涼掉後失效（第三章）"},
   "flag.roofRepaired":{setter:"留下來修屋頂分支段效果",checker:"dawn 段、柳娘關係",payoff:"斗篷與信任",expiry:"不失效"},
-  "resource.silver":{setter:"布包清點＋柳娘盤纏",checker:"物價文本、之後花費",payoff:"路上吃住",expiry:"花完失效"}
+  "resource.silver":{setter:"布包碎銀 300 文＋幫工/賣藥草收入＋柳娘盤纏",checker:"錢包顯示、打聽消息與街市購物價格判定",payoff:"買消息、乾糧、傷藥；省錢留作路上盤纏",expiry:"花完失效"},
+  "choice.innDay1":{setter:"玩家選擇・客棧空檔一",checker:"日常分支段、檢查器",payoff:"人格/關係/知識/銅錢累積，夜襲回收",expiry:"本世不失效"},
+  "choice.innDay2":{setter:"玩家選擇・客棧空檔二",checker:"日常分支段（重複有差分版）",payoff:"同上，重複選有差分對白與較小收益",expiry:"本世不失效"},
+  "choice.innDay3":{setter:"玩家選擇・客棧空檔三",checker:"日常分支段（重複有差分版）",payoff:"同上",expiry:"本世不失效"},
+  "choice.streetBuy":{setter:"玩家選擇・街市花費",checker:"街市分支段、錢包",payoff:"乾糧/傷藥/省錢，三種結局方向",expiry:"本世不失效"},
+  "flag.innHelp":{setter:"日常幫柳娘做事",checker:"夜襲簡報、戰棋護送移動",payoff:"柳娘信任，夜襲指後巷、護送更順",expiry:"本世不失效"},
+  "flag.searcherIntel":{setter:"花錢打聽消息",checker:"夜襲簡報回響段、敵人意圖標示",payoff:"提前知道搜查者意圖與後巷路線",expiry:"本世不失效"},
+  "flag.innTrain":{setter:"日常陪小灰練功",checker:"夜襲戰棋攻擊增益",payoff:"手穩了，戰棋攻擊提升",expiry:"本世不失效"},
+  "flag.innHerb":{setter:"日常採藥備藥",checker:"夜襲戰棋治療增益、藥草資源",payoff:"備了止血草，戰場治療更強",expiry:"本世不失效"}
 };
 // 知識矩陣（規程 §2）：第二章關鍵事實誰知道、來源為何。玩家知道的可以多於清河，
 // 但文本不得把玩家知識寫成清河知識；配角知識不得無來源洩漏給清河。
@@ -358,6 +460,7 @@ const CHAPTER2_KNOWLEDGE_MATRIX={
   "market-news":{fact:"集市收山裡消息、有人打聽青溪口音",qinghe:"行商或商隊領隊告知（新舊依留/走）",others:"行商、商隊領隊、集市買消息的人",player:"同清河",source:"行商／領隊轉述"},
   "route-pass":{fact:"舊斗篷補丁裡縫著舊路引",qinghe:"僅留下來修屋頂分支（柳娘告知）",others:"柳娘本人",player:"同清河",source:"柳娘告知"},
   "sanxiu-lingshi":{fact:"散修與靈石是什麼",qinghe:"街市攤主粗略解釋，只懂大概",others:"攤主、鎮上人",player:"同清河",source:"攤主解釋"},
+  "searcher-intel":{fact:"青紋袖口的人抓活口、後巷通收攤人群",qinghe:"僅花錢打聽者知道（行商告知）",others:"行商、鎮上人",player:"同清河",source:"茶攤行商（花錢買）"},
   "inn-rule":{fact:"不問來歷、不管閒事的規矩",qinghe:"柳娘親口教",others:"柳娘、鎮上人",player:"同清河",source:"柳娘告知"}
 };
 // 選擇登記（規程 §3）：每個選擇的即時後果、後續回響、錯過版本。
@@ -368,6 +471,15 @@ const CHAPTER2_CHOICES={
   guest:{label:"後門的敲門聲",options:{
     hide:{immediate:"客人藏進柴房，柳娘端水默許",echo:"夜襲多一個護送目標、獲救留木牌、柳娘信任",missed:"裝作沒聽見的疏遠版不出現"},
     ignore:{immediate:"客人被帶走的聲音隔牆傳來",echo:"柳娘客氣疏遠、夜襲只護送柳娘、無木牌",missed:"木牌人情回響錯過（客人身份線之後主線送達，不是門票）"}}},
+  innDays:{label:"客棧三個空檔花在哪（可重複，重複有差分）",options:{
+    help:{immediate:"幫柳娘做事，關係升，第二次有三十文工錢",echo:"夜襲柳娘把話說全、護送更順",missed:"其他活動的累積錯過"},
+    gossip:{immediate:"花八十文買消息，知道青紋袖口與後巷路線",echo:"夜襲提前知道敵人意圖",missed:"消息要靠自己撞上才知道"},
+    train:{immediate:"陪小灰練呼吸與刀勢，勇氣升",echo:"夜襲攻擊提升",missed:"手生，戰鬥更吃力"},
+    herb:{immediate:"採藥賣三十文，備一份止血草",echo:"夜襲治療更強",missed:"藥草與收入錯過"}}},
+  streetBuy:{label:"街市花費（錢包約三百文）",options:{
+    ration:{immediate:"花五十文買兩份乾糧",echo:"往東路上不餓肚子",missed:"省下的錢錯過"},
+    medicine:{immediate:"花六十文買傷藥",echo:"小灰與傷者有藥可用",missed:"省下的錢錯過"},
+    save:{immediate:"什麼都不買，錢留著上路",echo:"集市買消息的本錢還在",missed:"乾糧與傷藥錯過"}}},
   depart:{label:"天亮留或走",options:{
     stay:{immediate:"多留一天修屋頂",echo:"舊斗篷與舊路引、柳娘信任、集市消息較舊",missed:"早市新消息錯過"},
     leave:{immediate:"天亮跟商隊走",echo:"較新集市消息、柳娘餞別",missed:"斗篷路引便利錯過（集市消息兩路主幹送達，只差新舊；路引非通行門票）"}}}
@@ -401,6 +513,14 @@ const STORY_STATE_SCHEMA=(function(){
     "flag.fragmentShownSearchers":bool("旗標・夜襲時在搜查者面前用了碎塊"),
     "flag.marketNewsEarly":bool("旗標・較早聽到集市消息"),
     "flag.roofRepaired":bool("旗標・修好客棧屋頂"),
+    "choice.innDay1":en("選擇・客棧空檔一",[null,"help","gossip","train","herb"]),
+    "choice.innDay2":en("選擇・客棧空檔二",[null,"help","gossip","train","herb"]),
+    "choice.innDay3":en("選擇・客棧空檔三",[null,"help","gossip","train","herb"]),
+    "choice.streetBuy":en("選擇・街市花費",[null,"ration","medicine","save"]),
+    "flag.innHelp":bool("旗標・日常幫過柳娘"),
+    "flag.searcherIntel":bool("旗標・花錢打聽到搜查者消息"),
+    "flag.innTrain":bool("旗標・日常練過刀勢"),
+    "flag.innHerb":bool("旗標・日常備了止血草"),
     "resource.silver":int("資源・銅錢（文）",0,0,9999)
   });
   for(const [char,rel] of Object.entries(CHAPTER2_RELATIONS)){
@@ -550,12 +670,12 @@ arch2("v1c02-ask-spine-strangers-plain","main",Call(Cfalsy("knowledge.pattern"),
     []),
    plants:["stranger-sleeve"]});
 arch2("v1c02-ask-press-mother","branch",Ceq("choice.ask","mother"),
-  [Erel("liuniang","closeness",1),Erel("liuniang","trust",1),Emem("liuniang","pressed-mother-words")],
+  [Eadd("pers.compassion",1),Erel("liuniang","closeness",1),Erel("liuniang","trust",1),Emem("liuniang","pressed-mother-words")],
   {...card("追問母親留話：理解角度與柳娘親近（不決定事實存在）",11.9,"第五天近午","客棧後堂",["清河","柳娘"],["清河理解母親的話是給他留的路"],
     "兩件事都已主幹交代，近午只能深談一邊","夜襲前念母親的話穩住自己"),
    paysOff:["mother-last-words"]});
 arch2("v1c02-ask-press-strangers","branch",Ceq("choice.ask","strangers"),
-  [Erel("liuniang","respect",1),Erel("liuniang","trust",1),Emem("liuniang","pressed-sleeve-pattern")],
+  [Eadd("pers.curiosity",1),Eadd("pers.wit",1),Erel("liuniang","respect",1),Erel("liuniang","trust",1),Emem("liuniang","pressed-sleeve-pattern")],
   {...card("追問袖口青紋：理解角度與柳娘敬重（不決定事實存在）",11.9,"第五天近午","客棧後堂",["清河","柳娘"],["清河理解恭敬不等於安全"],
     "兩件事都已主幹交代，近午只能深談一邊","夜襲認出搜查者袖口時更冷靜"),
    paysOff:["stranger-sleeve"]});
@@ -595,13 +715,13 @@ arch2("v1c02-night-knock","main",ALWAYS,[],
   card("後門敲門求藏，規矩與心軟正面相撞",15,"第五天夜裡","客棧後門/柴房",["清河","小灰","敲門的人（門外）"],[],
     "柳娘教規矩、母親字條活下去","藏或不藏的單選"));
 arch2("v1c02-night-hide","branch",Ceq("choice.guest","hide"),
-  [Eset("flag.guestHidden"),Erel("guest","trust",2),Erel("guest","debt",1),Emem("guest","hid-guest"),
+  [Eadd("pers.courage",2),Eadd("pers.compassion",2),Eadd("pers.wit",-1),Eset("flag.guestHidden"),Erel("guest","trust",2),Erel("guest","debt",1),Emem("guest","hid-guest"),
    Erel("liuniang","trust",1),Erel("liuniang","respect",1)],
   {...card("開門藏人，柳娘端水默許",15.2,"第五天夜裡","客棧柴房/後院",["清河","客人","柳娘","小灰"],[],
     "敲門求藏","搜查者循血跡到後巷，夜襲護送目標增加"),
    paysOff:["inn-rule"]});
 arch2("v1c02-night-ignore","branch",Ceq("choice.guest","ignore"),
-  [Erel("liuniang","trust",-1),Erel("liuniang","closeness",-1),Emem("liuniang","distant-after-door"),Emem("guest","ignored-guest")],
+  [Eadd("pers.courage",-2),Eadd("pers.compassion",-2),Eadd("pers.wit",1),Eadd("pers.vigor",-1),Erel("liuniang","trust",-1),Erel("liuniang","closeness",-1),Emem("liuniang","distant-after-door"),Emem("guest","ignored-guest")],
   {...card("裝作沒聽見，客人被帶走，柳娘疏遠",15.2,"第五天夜裡","客棧柴房/後院",["清河","柳娘","小灰"],[],
     "敲門求藏，規矩壓過心軟","搜查者仍上門，柳娘態度改變"),
    paysOff:["inn-rule"],missed:["wooden-token"]});
@@ -640,15 +760,15 @@ arch2("v1c02-battle-echo-ignore","reaction",Ceq("choice.guest","ignore"),[],
   card("柳娘驚訝清河擋在前面",17.2,"第五天後半夜","客棧大堂",["清河","柳娘","小灰","搜查者"],[],
     "沒開門後的疏遠","護送柳娘，關係裂痕仍在"));
 arch2("v1c02-battle-result-win-hide","branch",Call(Ceq("choice.innBattle","win"),Ceq("choice.guest","hide")),
-  [Erel("liuniang","trust",1),Erel("guest","trust",1),Emem("liuniang","shielded-liu")],
+  [Eadd("pers.courage",1),Erel("liuniang","trust",1),Erel("guest","trust",1),Emem("liuniang","shielded-liu")],
   card("護送成功（藏人版）：搜查者退走",18,"第五天後半夜","巷口",["清河","柳娘","客人","小灰","搜查者"],[],
     "護送到巷口人多處","客人天亮前留下木牌"));
 arch2("v1c02-battle-result-win-ignore","branch",Call(Ceq("choice.innBattle","win"),Ceq("choice.guest","ignore")),
-  [Emem("liuniang","shielded-liu")],
+  [Eadd("pers.courage",1),Emem("liuniang","shielded-liu")],
   card("護送成功（沒開門版）：護住柳娘，客人已失",18,"第五天後半夜","巷口",["清河","柳娘","小灰","搜查者"],[],
     "護送柳娘到巷口","疏遠與石頭仍在"));
 arch2("v1c02-battle-result-guest-taken","branch",Ceq("choice.innBattle","guestTaken"),
-  [Eset("flag.guestTaken"),Eset("flag.guestHidden",false)],
+  [Eadd("pers.vigor",-1),Eadd("pers.courage",-1),Eset("flag.guestTaken"),Eset("flag.guestHidden",false)],
   {...card("客人被拖走：心軟不夠，還得有本事",18,"第五天後半夜","後院窄巷",["清河","柳娘","客人","搜查者"],[],
     "客人傷重被拖住","無木牌，客人去向開放"),
    missed:["wooden-token"]});
@@ -695,12 +815,12 @@ arch2("v1c02-dawn-choice","main",Cin("choice.innBattle",["win","guestTaken","liu
   card("留下來修屋頂或天亮就走，兩邊動機都成立",19.2,"第六天清晨","客棧大堂",["清河","柳娘"],[],
     "屋頂破口與商隊出發同時發生","單選，錯過另一邊"));
 arch2("v1c02-dawn-stay","branch",Ceq("choice.depart","stay"),
-  [Eset("flag.roofRepaired"),Eset("item.oldCloak"),Eset("item.routePass"),
+  [Eadd("pers.compassion",2),Eadd("pers.vigor",1),Eadd("pers.wit",-1),Eset("flag.roofRepaired"),Eset("item.oldCloak"),Eset("item.routePass"),
    Erel("liuniang","trust",1),Erel("liuniang","closeness",1),Emem("liuniang","gave-cloak"),Eset("time.phase","inn-next-dawn")],
   {...card("留一天修屋頂，得舊斗篷與舊路引",20,"第六天白天至傍晚","客棧屋頂/後院",["清河","柳娘","小灰"],["清河知道斗篷補丁裡有舊路引"],
     "屋頂是夜襲踩壞的","集市消息較舊，隔日出發"),
    plants:["old-cloak-route-pass"]});
-arch2("v1c02-dawn-leave","branch",Ceq("choice.depart","leave"),[Eset("flag.marketNewsEarly")],
+arch2("v1c02-dawn-leave","branch",Ceq("choice.depart","leave"),[Eadd("pers.courage",1),Eadd("pers.wit",1),Eset("flag.marketNewsEarly")],
   {...card("天亮跟商隊走，柳娘託領隊照應",19.3,"第六天清晨","鎮口",["清河","柳娘","商隊領隊","小灰"],[],
     "商隊正要出發","路上聽到較新集市消息"),
    missed:["old-cloak-route-pass"]});
@@ -737,17 +857,123 @@ arch2("v1c02-dawn-hook-stay","main",Ceq("choice.depart","stay"),
   {...card("章末鉤子（留下版）：披斗篷往東",21.5,"第七天清晨","東行路上",["清河","小灰"],[],
     "修好屋頂、得斗篷路引、消息較舊","第三章東行"),
    requires:[Ctruthy("item.oldCloak")]});
+
+// v0.5.0 示範章段落卡：日常三空檔（重複差分）、街市花費、戰前簡報。
+arch2("v1c02-days-open","main",ALWAYS,[],
+  card("柳娘給三個空檔自己安排，盤纏三百文明示",12.05,"第五天下午","客棧後堂", ["清河","柳娘","小灰"],["清河知道盤纏約三百文、空檔自己安排"],"後堂兩件事說完","三個空檔的選擇"));
+arch2("v1c02-days-close","main",ALWAYS,[],
+  card("空檔用完，傍晚去買鹽油",12.4,"第五天傍晚前","客棧",["清河","柳娘"],[],"三個空檔結束","街市買鹽油"));
+(function(){
+  const first={
+    help:{effects:[Eset("flag.innHelp"),Eadd("pers.compassion",1),Eadd("pers.vigor",1),Eadd("pers.curiosity",-1),Erel("liuniang","trust",1),Erel("liuniang","closeness",1)],
+      purpose:"幫柳娘做事累積信任",place:"客棧大堂/後院",present:["清河","柳娘","住客"],extra:{plants:["inn-backdoor"]}},
+    gossip:{effects:[Eadd("pers.compassion",-1),{type:"when",when:{key:"resource.silver",op:"gte",value:80},
+        then:[Eadd("resource.silver",-80),Eset("flag.searcherIntel")],else:[]},
+      Eadd("pers.wit",1),Eadd("pers.curiosity",1)],
+      purpose:"花八十文買消息：青紋袖口與後巷路線",place:"街市茶攤",present:["清河","行商"],
+      knowledge:["清河知道青紋袖口在鎮上、後巷通收攤人群"],extra:{plants:["searcher-intel"]}},
+    train:{effects:[Eset("flag.innTrain"),Eadd("pers.courage",1),Eadd("pers.vigor",2),Erel("xiaohui","closeness",1)],
+      purpose:"陪小灰練呼吸與刀勢",place:"客棧後院",present:["清河","小灰"],extra:{}},
+    herb:{effects:[Eset("flag.innHerb"),Eadd("pers.curiosity",1),Eadd("pers.vigor",1),Eadd("resource.herb",1),Eadd("resource.silver",30)],
+      purpose:"採藥賣三十文、備止血草",place:"後山/藥鋪",present:["清河","藥鋪老闆"],extra:{}}
+  };
+  const again={
+    help:{effects:[Eset("flag.innHelp"),Eadd("pers.compassion",1),Eadd("resource.silver",30),Erel("liuniang","closeness",1)],
+      purpose:"再幫忙，柳娘給三十文工錢",place:"客棧大堂/後院",present:["清河","柳娘"],extra:{plants:["inn-backdoor"]}},
+    gossip:{effects:[{type:"when",when:{key:"resource.silver",op:"gte",value:40},
+        then:[Eadd("resource.silver",-40),Eset("flag.searcherIntel")],else:[]},
+      Eadd("pers.wit",1)],
+      purpose:"再花四十文續茶，聽領頭抓活口",place:"街市茶攤",present:["清河","行商"],
+      knowledge:["清河知道領頭抓活口、不當街殺人"],extra:{plants:["searcher-intel"]}},
+    train:{effects:[Eset("flag.innTrain"),Eadd("pers.courage",1),Eadd("pers.vigor",1),Erel("xiaohui","trust",1)],
+      purpose:"再練刀勢，手更穩",place:"客棧後院",present:["清河","小灰"],extra:{}},
+    herb:{effects:[Eset("flag.innHerb"),Eadd("resource.herb",1),Eadd("resource.silver",20)],
+      purpose:"再採藥賣二十文、多備止血草",place:"後山/藥鋪",present:["清河","藥鋪老闆"],extra:{}}
+  };
+  for(let slot=1;slot<=3;slot++)for(const act of Object.keys(first)){
+    const prev=[];for(let i=1;i<slot;i++)prev.push("choice.innDay"+i);
+    const firstWhen=prev.length?Call(Ceq("choice.innDay"+slot,act),...prev.map(k=>Cne(k,act))):Ceq("choice.innDay"+slot,act);
+    const f=first[act];
+    arch2("v1c02-day"+slot+"-"+act,"branch",firstWhen,f.effects,
+      {...card(f.purpose,12+slot/10,"第五天下午・空檔"+slot,f.place,f.present,f.knowledge||[],
+        "空檔"+slot+"選擇","累積進夜襲條件"),...f.extra});
+    if(slot>1){
+      const a=again[act];
+      arch2("v1c02-day"+slot+"-"+act+"-again","branch",
+        Call(Ceq("choice.innDay"+slot,act),Cany(...prev.map(k=>Ceq(k,act)))),a.effects,
+        {...card(a.purpose,12+slot/10,"第五天下午・空檔"+slot,a.place,a.present,a.knowledge||[],
+          "空檔"+slot+"重複選擇","累積進夜襲條件"),...a.extra});
+    }
+  }
+})();
+arch2("v1c02-days-close-heart","reaction",
+  Cany({key:"pers.courage",op:"gte",value:3},{key:"pers.compassion",op:"gte",value:3}),[],
+  card("柳娘看清清河的性子：心軟又不肯退（人格被段落檢查）",12.45,"第五天傍晚前","客棧後院",["清河","柳娘"],[],
+    "日常累積的人格傾向","夜裡的選擇更沉重"));
+arch2("v1c02-street-buy-ration","branch",Ceq("choice.streetBuy","ration"),
+  [{type:"when",when:{key:"resource.silver",op:"gte",value:50},then:[Eadd("resource.silver",-50),Eadd("resource.ration",2)],else:[]},Eadd("pers.wit",1),Eadd("pers.vigor",1)],
+  card("花五十文買兩份乾糧備路",13.6,"第五天下午","街市糧店",["清河"],[],"買完鹽油","往東路上不餓肚子"));
+arch2("v1c02-street-buy-medicine","branch",Ceq("choice.streetBuy","medicine"),
+  [{type:"when",when:{key:"resource.silver",op:"gte",value:60},then:[Eadd("resource.silver",-60),Eadd("resource.herb",2)],else:[]},Eadd("pers.compassion",1)],
+  card("花六十文買傷藥",13.6,"第五天下午","街市藥鋪",["清河","夥計"],[],"買完鹽油","夜裡有藥可用"));
+arch2("v1c02-street-buy-save","branch",Ceq("choice.streetBuy","save"),
+  [Eadd("pers.wit",1),Eadd("pers.compassion",-1),Eadd("pers.vigor",-1)],
+  card("省錢留作上路盤纏",13.6,"第五天下午","街市",["清河"],[],"買完鹽油","集市買消息的本錢還在"));
+arch2("v1c02-battle-brief-hide","reaction",Ceq("choice.guest","hide"),[],
+  {...card("戰前簡報（藏人版）：護誰、敵人要什麼、輸的後果",17.05,"第五天後半夜","客棧後院",["清河","柳娘","客人","小灰","搜查者"],
+    ["清河知道客人身份是謎、追他的人與帶走母親者同夥、搜查者要活口"],"搜查者強行搜店","護送到巷口"),
+});
+arch2("v1c02-battle-brief-ignore","reaction",Ceq("choice.guest","ignore"),[],
+  {...card("戰前簡報（沒開門版）：護柳娘、搜查者滅口搜東西",17.05,"第五天後半夜","客棧大堂",["清河","柳娘","小灰","搜查者"],
+    ["清河知道搜查者要滅口搜東西、領頭袖口青紋"],"搜查者強行搜店","護送柳娘到巷口"),
+});
+arch2("v1c02-battle-brief-intel","reaction",Ctruthy("flag.searcherIntel"),[],
+  {...card("買來的消息回收：意圖與後巷路線",17.1,"第五天後半夜","客棧後院",["清河","柳娘","搜查者"],
+    ["清河提前知道搜查者抓活口、後巷最安全"],"下午花錢打聽","護送撤離"),
+   paysOff:["searcher-intel"]});
+
+
+arch2("v1c02-ask-curiosity-high","reaction",{key:"pers.curiosity",op:"gte",value:3},[],
+  card("求知門檻：追問到底，柳娘多告訴細節",11.95,"第五天近午","客棧後堂",["清河","柳娘"],
+    ["清河多知道青紋與口音細節"],"求知傾向累積","之後認人更細"));
+arch2("v1c02-days-vigor-high","ambient",{key:"pers.vigor",op:"gte",value:3},[],
+  card("體魄門檻（高）：結實，柳娘說力氣用得上",12.46,"第五天傍晚前","客棧後院",["清河","柳娘"],[],
+    "體魄累積","夜襲生命上限提升"));
+arch2("v1c02-days-vigor-low","ambient",{key:"pers.vigor",op:"lte",value:-1},[],
+  card("體魄門檻（低）：單薄，柳娘勸別硬撐",12.46,"第五天傍晚前","客棧柴房",["清河","柳娘"],[],
+    "體魄消耗","夜裡更吃力，另一種走法"));
+arch2("v1c02-days-curiosity-low","callback",{key:"pers.curiosity",op:"lte",value:-1},[],
+  card("求知門檻（低）：不多問，柳娘提醒娘的事總要有人問",12.47,"第五天傍晚前","客棧",["清河","柳娘"],[],
+    "求知傾向低","尋母動機被點醒"));
+arch2("v1c02-street-wit-low","ambient",{key:"pers.wit",op:"lte",value:0},[],
+  card("機敏門檻（低）：錢露白被差役多看，學規矩",13.7,"第五天下午","街市街口",["清河","差役"],
+    ["清河學到錢不露白"],"機敏傾向低","之後更謹慎"));
+arch2("v1c02-night-courage-low","reaction",{key:"pers.courage",op:"lte",value:-2},[],
+  card("勇氣門檻（低）：腿抖心虛，靠小灰壯膽",16.4,"第五天後半夜","客棧後堂門邊",["清河","小灰","搜查者"],[],
+    "勇氣傾向低","怕歸怕仍擋在前面"));
+arch2("v1c02-battle-wit-high","callback",{key:"pers.wit",op:"gte",value:3},[],
+  card("機敏門檻（高）：看清大堂格局與守巷口",17.15,"第五天後半夜","客棧大堂",["清河","柳娘","搜查者"],
+    ["清河看清地形與守位"],"機敏累積","戰棋移動提升"));
+arch2("v1c02-dawn-compassion-low","ambient",{key:"pers.compassion",op:"lte",value:-1},[],
+  card("仁心門檻（低）：心腸變硬，柳娘提醒別硬到娘認不出",19.1,"第六天清晨","客棧大堂",["清河","柳娘"],[],
+    "仁心傾向低","結局方向偏獨行自保"));
+
 for(const [id,meta] of Object.entries(CHAPTER2_SEGMENT_ARCHITECTURE)){
   if(CHAPTER2_SEGMENTS[id])Object.assign(CHAPTER2_SEGMENTS[id],meta);
 }
 // ---------- 第二章流程與合併路徑 ----------
 const CHAPTER2_FLOW=[
   {scene:"c2inn",candidates:["v1c02-inn-open","v1c02-inn-bundle","v1c02-inn-cake","v1c02-inn-keepsakes-whistle","v1c02-inn-herb","v1c02-inn-herb-basic","v1c02-inn-work"]},
-  {scene:"c2ask",candidates:["v1c02-ask-spine-open","v1c02-ask-look-herbs","v1c02-ask-look-pattern","v1c02-ask-look-ashi","v1c02-ask-spine-mother","v1c02-ask-spine-strangers-pattern","v1c02-ask-press-mother","v1c02-ask-press-strangers","v1c02-ask-close"]},
-  {scene:"c2street",candidates:["v1c02-street-open","v1c02-street-prices","v1c02-street-equipment-blade","v1c02-street-equipment-bracer","v1c02-street-ambient","v1c02-street-return-home"]},
-  {scene:"c2night",candidates:["v1c02-night-knock","v1c02-night-hide","v1c02-night-ignore","v1c02-night-xiaohui-bandage","v1c02-night-xiaohui-share","v1c02-night-xiaohui-warm","v1c02-night-searchers-hide","v1c02-night-searchers-ignore","v1c02-night-pattern-known","v1c02-night-press-mother-echo","v1c02-night-press-strangers-echo","v1c02-night-confront"]},
-  {scene:"c2battle",candidates:["v1c02-battle-open","v1c02-battle-echo-hide","v1c02-battle-echo-ignore","v1c02-battle-result-win-hide","v1c02-battle-result-win-ignore","v1c02-battle-result-guest-taken","v1c02-battle-result-liu-hurt-hide","v1c02-battle-result-liu-hurt-guest-safe","v1c02-battle-result-liu-hurt-ignore","v1c02-battle-result-death","v1c02-battle-after"]},
-  {scene:"c2dawn",candidates:["v1c02-dawn-token","v1c02-dawn-aftermath-taken","v1c02-dawn-aftermath-liu","v1c02-dawn-open","v1c02-dawn-choice","v1c02-dawn-stay","v1c02-dawn-leave","v1c02-dawn-farewell-hide-early","v1c02-dawn-farewell-ignore-early","v1c02-dawn-market-leave","v1c02-dawn-market-stay","v1c02-dawn-farewell-hide-late","v1c02-dawn-farewell-ignore-late","v1c02-dawn-hook-leave","v1c02-dawn-hook-stay"]}
+  {scene:"c2ask",candidates:["v1c02-ask-spine-open","v1c02-ask-look-herbs","v1c02-ask-look-pattern","v1c02-ask-look-ashi","v1c02-ask-spine-mother","v1c02-ask-spine-strangers-pattern","v1c02-ask-press-mother","v1c02-ask-press-strangers","v1c02-ask-curiosity-high","v1c02-ask-close"]},
+  {scene:"c2days",candidates:["v1c02-days-open",
+    "v1c02-day1-help","v1c02-day1-gossip","v1c02-day1-train","v1c02-day1-herb",
+    "v1c02-day2-help","v1c02-day2-help-again","v1c02-day2-gossip","v1c02-day2-gossip-again","v1c02-day2-train","v1c02-day2-train-again","v1c02-day2-herb","v1c02-day2-herb-again",
+    "v1c02-day3-help","v1c02-day3-help-again","v1c02-day3-gossip","v1c02-day3-gossip-again","v1c02-day3-train","v1c02-day3-train-again","v1c02-day3-herb","v1c02-day3-herb-again",
+    "v1c02-days-close","v1c02-days-close-heart","v1c02-days-vigor-high","v1c02-days-vigor-low","v1c02-days-curiosity-low"]},
+  {scene:"c2street",candidates:["v1c02-street-open","v1c02-street-prices","v1c02-street-equipment-blade","v1c02-street-equipment-bracer","v1c02-street-buy-ration","v1c02-street-buy-medicine","v1c02-street-buy-save","v1c02-street-wit-low","v1c02-street-ambient","v1c02-street-return-home"]},
+  {scene:"c2night",candidates:["v1c02-night-knock","v1c02-night-hide","v1c02-night-ignore","v1c02-night-xiaohui-bandage","v1c02-night-xiaohui-share","v1c02-night-xiaohui-warm","v1c02-night-searchers-hide","v1c02-night-searchers-ignore","v1c02-night-pattern-known","v1c02-night-press-mother-echo","v1c02-night-press-strangers-echo","v1c02-night-courage-low","v1c02-night-confront"]},
+  {scene:"c2battle",candidates:["v1c02-battle-open","v1c02-battle-brief-hide","v1c02-battle-brief-ignore","v1c02-battle-brief-intel","v1c02-battle-wit-high","v1c02-battle-echo-hide","v1c02-battle-echo-ignore","v1c02-battle-result-win-hide","v1c02-battle-result-win-ignore","v1c02-battle-result-guest-taken","v1c02-battle-result-liu-hurt-hide","v1c02-battle-result-liu-hurt-guest-safe","v1c02-battle-result-liu-hurt-ignore","v1c02-battle-result-death","v1c02-battle-after"]},
+  {scene:"c2dawn",candidates:["v1c02-dawn-token","v1c02-dawn-aftermath-taken","v1c02-dawn-aftermath-liu","v1c02-dawn-open","v1c02-dawn-compassion-low","v1c02-dawn-choice","v1c02-dawn-stay","v1c02-dawn-leave","v1c02-dawn-farewell-hide-early","v1c02-dawn-farewell-ignore-early","v1c02-dawn-market-leave","v1c02-dawn-market-stay","v1c02-dawn-farewell-hide-late","v1c02-dawn-farewell-ignore-late","v1c02-dawn-hook-leave","v1c02-dawn-hook-stay"]}
 ];
 const STORY_FLOW=[...CHAPTER1_FLOW,...CHAPTER2_FLOW];
 const STORY_STATE_BUDGET={...CHAPTER1_STATE_BUDGET,...CHAPTER2_STATE_BUDGET};
@@ -758,6 +984,8 @@ function normalizeStoryPath(p){
   const base=(p&&p.flags&&p.relations)?{...p}:normalizeChapter1Path(p||{});
   return {...base,
     ask:(p&&p.ask)||null,guest:(p&&p.guest)||null,depart:(p&&p.depart)||null,
+    innDays:(p&&Array.isArray(p.innDays))?p.innDays.slice(0,3):[null,null,null],
+    streetBuy:(p&&p.streetBuy)||null,
     innBattle:(p&&p.innBattle)||null,guestSafe:Boolean(p&&p.guestSafe),
     upto:(p&&p.upto)||(p&&p.completedChapter2?"c2dawn":base.upto),
     completedChapter2:Boolean(p&&p.completedChapter2)};
@@ -792,6 +1020,8 @@ function simulateStoryPath(rawPath){
   for(const key of Object.keys(STORY_STATE_SCHEMA.keys))
     if(!(key in state))state[key]=defaults[key];
   state["choice.ask"]=path.ask;state["choice.guest"]=path.guest;
+  state["choice.innDay1"]=path.innDays[0]||null;state["choice.innDay2"]=path.innDays[1]||null;
+  state["choice.innDay3"]=path.innDays[2]||null;state["choice.streetBuy"]=path.streetBuy;
   state["choice.depart"]=path.depart;state["choice.innBattle"]=path.innBattle;state["flag.guestSafe"]=path.guestSafe;
   const segmentIds=[...ch1.segmentIds];
   const uptoIndex=path.completedChapter2?CHAPTER2_SCENE_ORDER.length-1:ch2Index;
@@ -817,6 +1047,8 @@ function storyPathFromLog(log,choices,completed,completedChapter2){
   const path=chapter1PathFromLog(log);
   const detail=key=>{const e=(log||[]).find(x=>x.t==="choice"&&x.key===key);return e?e.detailId:null;};
   path.ask=detail("ask");path.guest=detail("guest");path.depart=detail("depart");
+  path.innDays=[detail("innDay1"),detail("innDay2"),detail("innDay3")];
+  path.streetBuy=detail("streetBuy");
   path.innBattle=null;
   let lastScene=null;
   for(const ev of log||[]){
@@ -837,6 +1069,8 @@ function storyPathFromState(state){
   path.ask=detail("ask")||(state.choices&&state.choices.ask?(String(state.choices.ask).includes("來歷")?"strangers":"mother"):null);
   path.guest=detail("guest")||(state.choices&&state.choices.guest?(String(state.choices.guest).includes("藏")?"hide":"ignore"):null);
   path.depart=detail("depart")||(state.choices&&state.choices.depart?(String(state.choices.depart).includes("修")?"stay":"leave"):null);
+  path.innDays=[0,1,2].map(i=>detail("innDay"+(i+1))||(Array.isArray(state.innDays)?state.innDays[i]:null)||null);
+  path.streetBuy=detail("streetBuy")||state.streetBuy||null;
   path.innBattle=state.innBattleResult||null;
   let lastScene=null;
   for(const ev of log){
@@ -847,7 +1081,7 @@ function storyPathFromState(state){
   if(state.deathId==="005"){path.deathId="005";path.innBattle="death005";}
   path.completed=Boolean(state.completed||path.completed);
   path.completedChapter2=Boolean(state.completedChapter2);
-  const nodeScene={ch2inn:"c2inn",ch2ask:"c2ask",ch2street:"c2street",ch2night:"c2night",
+  const nodeScene={ch2inn:"c2inn",ch2ask:"c2ask",ch2days:"c2days",ch2street:"c2street",ch2night:"c2night",
     ch2battleIntro:"c2battle",ch2dawn:"c2dawn",ch2ending:"c2dawn"};
   if(path.completedChapter2)path.upto="c2dawn";
   else if(nodeScene[state.node])path.upto=nodeScene[state.node];
@@ -860,11 +1094,19 @@ function storyPathFromState(state){
 function enumerateStoryPaths(){
   const paths=[];
   const ch1Paths=chapter1EnumeratePaths();
+  // 日常三空檔 4^3=64 種組合、街市花費 3 種：以輪替指派覆蓋全部組合，
+  // 不把路徑數乘爆（檢查器仍逐條驗證槽位/時鐘/提及/伏筆）。
+  const acts=["help","gossip","train","herb"];
+  const combos=[];
+  for(const a of acts)for(const b of acts)for(const c of acts)combos.push([a,b,c]);
+  const buys=["ration","medicine","save"];
+  let tick=0;
+  const nextDaily=()=>{const i=tick++;return {innDays:combos[i%combos.length],streetBuy:buys[i%buys.length]};};
   for(const ch1 of ch1Paths)
     for(const ask of ["mother","strangers"])
       for(const guest of ["hide","ignore"])
         for(const depart of ["stay","leave"])
-          paths.push({...ch1,ask,guest,depart,innBattle:"win",completedChapter2:true,upto:"c2dawn"});
+          paths.push({...ch1,ask,guest,depart,...nextDaily(),innBattle:"win",completedChapter2:true,upto:"c2dawn"});
   const outcomes={hide:["guestTaken","liuHurt","death005"],ignore:["liuHurt","death005"]};
   for(const ch1 of ch1Paths)
     for(const ask of ["mother","strangers"])
@@ -872,7 +1114,7 @@ function enumerateStoryPaths(){
         for(const innBattle of outcomes[guest])
           for(const depart of ["stay","leave"])
            for(const guestSafe of (guest==="hide"&&innBattle==="liuHurt"?[false,true]:[false]))
-            paths.push({...ch1,ask,guest,depart,innBattle,guestSafe,
+            paths.push({...ch1,ask,guest,depart,...nextDaily(),innBattle,guestSafe,
               completedChapter2:innBattle!=="death005",
               upto:innBattle==="death005"?"c2battle":"c2dawn",
               deathId:innBattle==="death005"?"005":ch1.deathId});
@@ -930,9 +1172,12 @@ function validateStoryArchitecture(){
     const slotCount={};
     let lastOrder=-Infinity;
     const planted=new Set(),stateBefore=storyInitialTypedState();
-    for(const k of ["village","equipment","beast","ask","guest","depart","innBattle"])
+    for(const k of ["village","equipment","beast","ask","guest","depart","innBattle","streetBuy"])
       stateBefore["choice."+k]=path[k]||null;
     stateBefore["choice.spot"]=path.activity&&path.spot?path.activity+":"+path.spot:null;
+    stateBefore["choice.innDay1"]=(path.innDays||[])[0]||null;
+    stateBefore["choice.innDay2"]=(path.innDays||[])[1]||null;
+    stateBefore["choice.innDay3"]=(path.innDays||[])[2]||null;
     // 逐步重演以檢查提及與伏筆順序（用 segmentIds 順序與效果重演）
     for(const id of sim.segmentIds){
       seen.add(id);
@@ -991,7 +1236,7 @@ function storyCheckerData(currentState){
     for(const key of effectKeys(segment.effects).sets)if(reverse[key])reverse[key].setBy.push(segment.id);
     for(const key of conditionLeaves(segment.when).map(c=>c.key))if(reverse[key])reverse[key].checkedBy.push(segment.id);
   }
-  for(const key of ["choice.ask","choice.guest","choice.depart"])
+  for(const key of ["choice.ask","choice.guest","choice.depart","choice.innDay1","choice.innDay2","choice.innDay3","choice.streetBuy"])
     if(reverse[key])reverse[key].setBy.push("（玩家選擇）");
   if(reverse["choice.innBattle"])reverse["choice.innBattle"].setBy.push("（客棧夜襲戰棋）");
   if(reverse["flag.fragmentShownSearchers"])reverse["flag.fragmentShownSearchers"].setBy.push("（夜襲戰棋使用碎塊）");

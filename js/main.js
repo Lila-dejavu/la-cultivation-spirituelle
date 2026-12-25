@@ -14,9 +14,10 @@ function closeConfirm(confirmed){
   if(confirmed&&cb)cb();
 }
 function showToast(message){
-  const t=$("#toast");t.textContent=message;t.classList.add("show");
+  const t=$("#toast");clearTimeout(toastTimer);t.classList.remove("show");t.textContent=message;
+  requestAnimationFrame(()=>t.classList.add("show"));
   $("#liveRegion").textContent=message;
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+  toastTimer=setTimeout(()=>{t.classList.remove("show");t.textContent="";},2600);
 }
 function go(node){
   state.node=node;state.started=true;if(node!=="title")state.resumeNode=node;
@@ -31,10 +32,10 @@ function render(){
   const app=$("#app");
   // 只記錄到過的場景供結局書展開小說全文；遊玩畫面不顯示小說分頁、選擇不鎖定。
   if(NOVEL_SCENE_ORDER.includes(state.node))recordStoryEvent({t:"scene",scene:state.node});
-  const nodeScene2={ch2inn:"c2inn",ch2ask:"c2ask",ch2street:"c2street",ch2night:"c2night",ch2battleIntro:"c2battle",ch2dawn:"c2dawn",ch2ending:"c2dawn"};
+  const nodeScene2={ch2inn:"c2inn",ch2ask:"c2ask",ch2days:"c2days",ch2street:"c2street",ch2night:"c2night",ch2battleIntro:"c2battle",ch2dawn:"c2dawn",ch2ending:"c2dawn"};
   if(nodeScene2[state.node])recordStoryEvent({t:"scene",scene:nodeScene2[state.node]});
   const views={title:viewTitle,village:viewVillage,activity:viewActivity,ruins:viewRuins,beast:viewBeast,battleIntro:viewBattleIntro,battle:viewBattle,reward:viewReward,town:viewTown,ending:viewEnding,death:viewDeath,
-    ch2inn:viewCh2Inn,ch2ask:viewCh2Ask,ch2street:viewCh2Street,ch2night:viewCh2Night,ch2battleIntro:viewCh2BattleIntro,ch2dawn:viewCh2Dawn,ch2ending:viewCh2Ending};
+    ch2inn:viewCh2Inn,ch2ask:viewCh2Ask,ch2days:viewCh2Days,ch2street:viewCh2Street,ch2night:viewCh2Night,ch2battleIntro:viewCh2BattleIntro,ch2dawn:viewCh2Dawn,ch2ending:viewCh2Ending};
   app.innerHTML=(views[state.node]||viewTitle)();
   bindCommon();
   if(state.node==="battle")bindBattle();
@@ -125,6 +126,25 @@ function bindCommon(){
     saveState();render();
   }));
   $$("[data-equip]",root).forEach(b=>b.addEventListener("click",()=>equipItem(b.dataset.equip)));
+  $$("[data-inn-day]",root).forEach(b=>b.addEventListener("click",()=>{
+    const act=b.dataset.innDay;
+    if(!Array.isArray(state.innDays))state.innDays=[];
+    if(state.innDays.length>=3)return;
+    const slot=state.innDays.length+1;
+    const repeat=state.innDays.includes(act);
+    state.innDays.push(act);
+    recordChoice("innDay"+slot,"客棧空檔："+INN_ACTIVITIES[act].name+(repeat?"（再去一次）":""),act);
+    applySegmentEffectsToState("v1c02-day"+slot+"-"+act+(repeat&&slot>1?"-again":""));
+    saveState();render();
+  }));
+  $$("[data-street-buy]",root).forEach(b=>b.addEventListener("click",()=>{
+    if(state.streetBuy)return;
+    const id=b.dataset.streetBuy;
+    state.streetBuy=id;
+    recordChoice("streetBuy",{ration:"花五十文買兩份乾糧",medicine:"花六十文買傷藥",save:"街市省錢，什麼都不買"}[id],id);
+    applySegmentEffectsToState("v1c02-street-buy-"+id);
+    saveState();render();
+  }));
   $$("[data-ch2-choice]",root).forEach(b=>b.addEventListener("click",()=>{
     const [key,value]=b.dataset.ch2Choice.split(":");
     if(state.choices[key])return;
@@ -254,6 +274,6 @@ function validateChapter1Paths(){
   }
   return {paths:count,minBookCjk:min,maxBookCjk:max,errors};
 }
-window.__LINGXIU_TEST__={CHAPTER2_SEGMENTS,ALL_SEGMENTS,ALL_SCENE_ORDER,STORY_STATE_SCHEMA,STORY_SLOT_BUDGETS,STORY_FORESHADOWING,STORY_RELATIONS,CHAPTER2_STATE_BUDGET,CHAPTER2_KNOWLEDGE_MATRIX,CHAPTER2_CHOICES,CHAPTER1_STATE_BUDGET,CHAPTER1_KNOWLEDGE_MATRIX,CHAPTER1_CHOICES,CHAPTER1_RETIRED_SEGMENTS,CHAPTER2_RETIRED_SEGMENTS,STORY_STATE_BUDGET,STORY_KNOWLEDGE_MATRIX,STORY_CHOICES,simulateStoryPath,segmentIdsForStoryPath,storyPathFromState,storyPathFromLog,enumerateStoryPaths,validateStoryArchitecture,affectedPathCount,makeInnBattle,finishInnBattle,viewCh2Inn,viewCh2Ask,viewCh2Street,viewCh2Night,viewCh2BattleIntro,viewCh2Dawn,viewCh2Ending,CHAPTER1_SEGMENTS,CHAPTER1_FLOW,CHAPTER1_STATE_SCHEMA,CHAPTER1_SLOT_BUDGETS,CHAPTER1_FORESHADOWING,CHAPTER1_RELATIONS,evalCondition,applyEffects,validateCondition,validateEffects,conditionContradictions,simulateChapter1Path,validateChapter1Architecture,chapter1EnumeratePaths,chapter1CheckerData,checkerHtml,normalizeRelations,defaultRelations,relationStageLabel,applySegmentEffectsToState,LEGACY_PAGE_SEGMENTS,segmentIdsForChapter1Path,chapter1PathFromState,chapter1PathFromLog,deriveChapter1State,normalizeChapter1Path,segmentText,validateChapter1Paths,NOVEL_SCENE_ORDER,SCENE_HEADINGS,DEATH_ENDINGS,DEATH_CODEX,loadCodex,unlockDeath,triggerDeath,viewDeath,scriptTextStats,bondLabel,calcDamage,terrainAt,terrainCost,terrainDef,hexDistance,hexNeighbors,offsetToAxial,BOARD_W,BOARD_H,makeBattle,reachableTiles,defaultState,normalizeSave,normalizeStoryLog,VERSION,viewVillage,viewActivity,viewRuins,viewBeast,viewBattleIntro,viewReward,viewTown,viewEnding,render,renderedHtml:()=>$("#app").innerHTML,setState:next=>{state=normalizeSave(next);battle=null;return state;},getState:()=>state,setBattle:b=>{battle=b;},getBattle:()=>battle,viewBattle,onTileClick,selectUnit,hexAtBoardPoint,hexCenterPx,enemyAct,checkBattleEnd,chooseNight,chooseHerb,loadBooks,addBook,deleteBook,renameBook,makeBook,assembleBookBlocks,currentEndingInfo,endingKey,BOOKSHELF_MAX,recordStoryEvent,scrollHtml,scrollRecordEntries};
+window.__LINGXIU_TEST__={CHAPTER2_SEGMENTS,ALL_SEGMENTS,ALL_SCENE_ORDER,STORY_STATE_SCHEMA,STORY_SLOT_BUDGETS,STORY_FORESHADOWING,STORY_RELATIONS,CHAPTER2_STATE_BUDGET,CHAPTER2_KNOWLEDGE_MATRIX,CHAPTER2_CHOICES,CHAPTER1_STATE_BUDGET,CHAPTER1_KNOWLEDGE_MATRIX,CHAPTER1_CHOICES,CHAPTER1_RETIRED_SEGMENTS,CHAPTER2_RETIRED_SEGMENTS,STORY_STATE_BUDGET,STORY_KNOWLEDGE_MATRIX,STORY_CHOICES,simulateStoryPath,segmentIdsForStoryPath,storyPathFromState,storyPathFromLog,enumerateStoryPaths,validateStoryArchitecture,affectedPathCount,makeInnBattle,finishInnBattle,viewCh2Inn,viewCh2Ask,viewCh2Days,viewCh2Street,personalityLabel,PERSONALITY_AXES,endingDirectionLine,viewCh2Night,viewCh2BattleIntro,viewCh2Dawn,viewCh2Ending,CHAPTER1_SEGMENTS,CHAPTER1_FLOW,CHAPTER1_STATE_SCHEMA,CHAPTER1_SLOT_BUDGETS,CHAPTER1_FORESHADOWING,CHAPTER1_RELATIONS,evalCondition,applyEffects,validateCondition,validateEffects,conditionContradictions,simulateChapter1Path,validateChapter1Architecture,chapter1EnumeratePaths,chapter1CheckerData,checkerHtml,normalizeRelations,defaultRelations,relationStageLabel,applySegmentEffectsToState,LEGACY_PAGE_SEGMENTS,segmentIdsForChapter1Path,chapter1PathFromState,chapter1PathFromLog,deriveChapter1State,normalizeChapter1Path,segmentText,validateChapter1Paths,NOVEL_SCENE_ORDER,SCENE_HEADINGS,DEATH_ENDINGS,DEATH_CODEX,loadCodex,unlockDeath,triggerDeath,viewDeath,scriptTextStats,bondLabel,calcDamage,terrainAt,terrainCost,terrainDef,hexDistance,hexNeighbors,offsetToAxial,BOARD_W,BOARD_H,makeBattle,reachableTiles,defaultState,normalizeSave,normalizeStoryLog,VERSION,viewVillage,viewActivity,viewRuins,viewBeast,viewBattleIntro,viewReward,viewTown,viewEnding,render,renderedHtml:()=>$("#app").innerHTML,setState:next=>{state=normalizeSave(next);battle=null;return state;},getState:()=>state,setBattle:b=>{battle=b;},getBattle:()=>battle,viewBattle,onTileClick,selectUnit,hexAtBoardPoint,hexCenterPx,enemyAct,checkBattleEnd,chooseNight,chooseHerb,loadBooks,addBook,deleteBook,renameBook,makeBook,assembleBookBlocks,currentEndingInfo,endingKey,BOOKSHELF_MAX,recordStoryEvent,scrollHtml,scrollRecordEntries};
 render();
-if(typeof location!=="undefined"&&new URLSearchParams(location.search).get("checker")==="1")openChecker();
+if(typeof location!=="undefined"&&(new URLSearchParams(location.search).get("dev")==="1"||new URLSearchParams(location.search).get("checker")==="1"))openChecker();

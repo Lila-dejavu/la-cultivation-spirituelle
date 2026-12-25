@@ -47,9 +47,45 @@ function calcDamage(attacker,defender){
   const debuff=attacker.warned?3:0;
   return Math.max(1,attacker.atk-debuff-defender.def-tDef);
 }
+// 單位身分：名字之外，玩家要知道他是誰、為什麼在這裡、敵人想要什麼。
+const UNIT_IDENTITY={
+  hero:{who:"沈清河，十五歲，山村少年，來找母親。",intent:"護住身邊的人，活下去找母親。"},
+  beast:{who:"小灰，受傷的小獸，清河在溪邊救下的隊友。",intent:"守在清河腳邊，警告逼近的敵人。"},
+  liu:{who:"柳娘，客棧老闆娘，母親的舊識，收留清河的人。",intent:"逃到巷口，保住客棧與性命。"},
+  guest:{who:"藏起的客人，身份是謎，不報名怕連累人；追他的人袖口有青紋，與帶走母親者同夥。",intent:"跟著清河逃到巷口，活下去。"},
+  searcher:{who:"搜查者，袖口青紋，追客人追到客棧。",intent:"先抓護送對象（活口），再滅口搜店。"},
+  leader:{who:"領頭的搜查者，說話客氣，眼神銳利，袖口青紋。",intent:"抓活口回去問話，搜店找東西。"},
+  wolf:{who:"山狼，被小灰傷口的血腥味引來。",intent:"撲向弱小的小灰。"},
+  alpha:{who:"狼王，狼群的首領。",intent:"帶狼群圍住獵物。"}
+};
+function unitIdentity(unit){
+  const key=unit.id.startsWith("wolf")?"wolf":unit.id.startsWith("searcher")?"searcher":unit.id;
+  return UNIT_IDENTITY[key]||{who:unit.name,intent:""};
+}
+// 五維與日常累積進戰棋（可見效果，來源寫在簡報與單位卡）。
+function applyPersonalityBuffs(battle){
+  const pers=state.personality||{};
+  const hero=battle.units.find(u=>u.id==="hero");
+  const notes=[];
+  if(hero){
+    if(state.flags.innTrain){hero.atk+=1;notes.push("練過刀勢：攻擊 +1");}
+    if((pers.courage||0)>=3){hero.atk+=1;notes.push("勇氣・勇敢：攻擊 +1");}
+    if((pers.wit||0)>=3){hero.move+=1;notes.push("機敏・機警：移動 +1");}
+    if((pers.vigor||0)>=3){hero.maxHp+=4;hero.hp+=4;notes.push("體魄・強健：生命上限 +4");}
+    if((pers.vigor||0)<=-1){hero.maxHp=Math.max(20,hero.maxHp-3);hero.hp=Math.min(hero.hp,hero.maxHp);notes.push("體魄・單薄：生命上限 -3");}
+  }
+  if((pers.curiosity||0)>=3){battle.fragmentUses+=1;notes.push("求知・探究：碎塊微光 +1 次");}
+  if(state.flags.innHerb){battle.breathHeal=(battle.breathHeal||8)+4;notes.push("備了止血草：回復 +4");}
+  for(const u of battle.units)if(u.escort){
+    if(state.flags.innHelp){u.move+=1;notes.push(u.name+"：柳娘指後巷近路，移動 +1");}
+    if((pers.compassion||0)>=3){u.def+=1;notes.push(u.name+"：仁心・心軟，清河護得緊，防禦 +1");}
+  }
+  battle.buffNotes=notes;
+  return battle;
+}
 function makeBattle(kind){
   if(kind==="inn"||(kind===undefined&&typeof state!=="undefined"&&state.battleKind==="inn"))return makeInnBattle();
-  return {
+  return applyPersonalityBuffs({
     kind:"wolves",terrain:TERRAIN,
     turn:1,phase:"player",selected:null,mode:"move",reachable:{},targets:[],
     breathCd:0,fragmentUses:2,breathHeal:state.flags.beastCare==="warm"?12:8,log:["狼群從樹影裡逼近。先點選清河或小灰移動，再選擇行動。"],
@@ -60,7 +96,7 @@ function makeBattle(kind){
       {id:"wolf2",side:"enemy",name:"山狼",short:"山狼",x:5,y:3,hp:14,maxHp:14,atk:6,def:1,move:4,range:1,acted:false,moved:false,warned:false,stunned:false},
       {id:"alpha",side:"enemy",name:"狼王",short:"狼王",x:6,y:4,hp:20,maxHp:20,atk:8,def:2,move:4,range:1,acted:false,moved:false,warned:false,stunned:false}
     ]
-  };
+  });
 }
 // 客棧夜襲：護送柳娘（與藏起的客人）到左側巷口（X），或擊退全部搜查者。
 // 護送對象由玩家操作移動、不攻擊；客人被拖走/柳娘受傷是部分失敗結局，清河倒下走向死亡 005。
@@ -77,13 +113,13 @@ function makeInnBattle(){
     {id:"searcher2",side:"enemy",name:"搜查者",short:"搜查者",x:6,y:5,hp:16,maxHp:16,atk:7,def:1,move:4,range:1,acted:false,moved:false,warned:false,stunned:false},
     {id:"leader",side:"enemy",name:"領頭的搜查者",short:"領頭",x:6,y:3,hp:22,maxHp:22,atk:8,def:2,move:4,range:1,acted:false,moved:false,warned:false,stunned:false}
   );
-  return {
+  return applyPersonalityBuffs({
     kind:"inn",terrain:INN_TERRAIN,guestTaken:false,
     turn:1,phase:"player",selected:null,mode:"move",reachable:{},targets:[],
     breathCd:0,fragmentUses:2,breathHeal:state.flags.beastCare==="warm"?12:8,
-    log:["搜查者堵住前門。護送柳娘"+(hide?"與藏起的客人":"")+"到左側巷口，或擊退全部搜查者。先點選要移動的人。"],
+    log:["搜查者堵住前門，要抓"+(hide?"藏起的客人與柳娘":"柳娘")+"。護送到左側巷口，或擊退全部搜查者。點任何單位可看他是誰、想要什麼。"],
     units
-  };
+  });
 }
 function unitById(id){return battle?.units.find(u=>u.id===id);}
 function livingUnits(side){return battle.units.filter(u=>u.hp>0&&!u.escaped&&(!side||u.side===side));}

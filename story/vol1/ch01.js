@@ -380,6 +380,29 @@ const CHAPTER1_RELATIONS={
     respect:{label:"敬重",stages:["未識","認可","敬重","敬服"],initial:1},
     debt:{label:"恩情",stages:["無虧欠","記著恩情","欠下人情","恩重難還"],initial:0}}}
 };
+// 人格四軸（v0.5.0 示範章）：內部連續傾向值，選擇以型別化 effects 推動；
+// 玩家只看到五段定性稱號＋一句描述，不顯示數字（學《活俠傳》人格段位呈現）。
+const PERSONALITY_AXES={
+  courage:{label:"勇氣",stages:["怯懦","謹慎","中庸","勇敢","莽撞"],
+    lines:["遇事先退一步，心裡總想著能不能躲開。","做事留三分退路，不輕易把自己押上去。","該退的時候退，該站出來的時候也站得出來。","危險當前，他越來越不肯退了。","一急就往前衝，常常忘了先看清對手。"]},
+  compassion:{label:"仁心",stages:["冷漠","疏淡","溫厚","心軟","俠義"],
+    lines:["別人的難處，他越來越學會裝作沒看見。","不主動招惹是非，幫忙也要先想想代價。","看見弱小受苦，心裡會過不去。","別人一求，他就很難狠下心拒絕。","護弱小幾乎成了本能，自己的安危排在後面。"]},
+  wit:{label:"機敏",stages:["遲鈍","老實","機敏","機警","多疑"],
+    lines:["山外的話，他常常聽不懂話裡的話。","做事一板一眼，規矩說什麼就做什麼。","看人看事，開始學會先觀察再開口。","風吹草動都瞞不過他，退路總先想好。","誰都像有目的，連善意也要先掂量。"]},
+  curiosity:{label:"求知",stages:["安分","守成","好問","探究","追根究底"],
+    lines:["不知道的事，就當作與自己無關。","日子怎麼過就怎麼過，不多問為什麼。","不懂的就問，問不到就記在心裡。","線索再小也要追，真相不查清睡不著。","為了答案可以走很遠的路，代價很少先算。"]},
+  vigor:{label:"體魄",stages:["孱弱","單薄","結實","強健","筋骨強健"],
+    lines:["走幾步山路就喘，傷也好得慢。","身子單薄，餓一頓就沒力氣。","山裡長大的孩子，耐走耐餓。","挑水劈柴不在話下，夜裡也撐得住。","筋骨強健，護人撤離時能多擋一陣。"]}
+};
+function personalityStage(axis,value){
+  const v=typeof value==="number"?value:0;
+  return v<=-4?0:v<=-2?1:v<=1?2:v<=3?3:4;
+}
+function personalityLabel(axis,value){
+  const def=PERSONALITY_AXES[axis];if(!def)return "";
+  const stage=personalityStage(axis,value);
+  return {label:def.label,stage,stageLabel:def.stages[stage],line:def.lines[stage]};
+}
 const CHAPTER1_MEMORY_TAGS={
   "taught-herb-identification":"母親教過以葉邊細齒辨認止血草",
   "herb-practice":"陪母親練辨藥，分清止血草與毒草",
@@ -482,6 +505,11 @@ const CHAPTER1_STATE_SCHEMA=(function(){
     "flag.battleWon":bool("旗標・擊退狼群"),
     "flag.searchingForMother":bool("旗標・決定尋找母親"),
     "flag.innStayAgreed":bool("旗標・答應暫住客棧"),
+    "pers.courage":int("人格・勇氣傾向（後台值，玩家看稱號）",0,-8,8),
+    "pers.compassion":int("人格・仁心傾向（後台值，玩家看稱號）",0,-8,8),
+    "pers.wit":int("人格・機敏傾向（後台值，玩家看稱號）",0,-8,8),
+    "pers.curiosity":int("人格・求知傾向（後台值，玩家看稱號）",0,-8,8),
+    "pers.vigor":int("人格・體魄傾向（後台值，玩家看稱號）",0,-8,8),
     "resource.wood":int("資源・柴火",0,0,99),
     "resource.forage":int("資源・山貨",0,0,99),
     "resource.herb":int("資源・藥草",0,0,99),
@@ -531,30 +559,30 @@ arch("v1c01-village-spine-basics","main",ALWAYS,
   [Eset("knowledge.herb"),Eset("knowledge.pattern"),Emem("mother","taught-herb-identification")],
   {plants:["herb-knowledge","collar-pattern"]});
 arch("v1c01-village-herbs-deep","branch",Ceq("choice.village","herbs"),
-  [Eset("knowledge.herbDeep"),Eset("item.motherHerbs"),Eadd("resource.herb",1),Erel("mother","closeness",1),Emem("mother","herb-practice")],
+  [Eadd("pers.curiosity",1),Eadd("pers.compassion",1),Eadd("pers.wit",-1),Eset("knowledge.herbDeep"),Eset("item.motherHerbs"),Eadd("resource.herb",1),Erel("mother","closeness",1),Emem("mother","herb-practice")],
   {paysOff:["herb-knowledge"],requires:[Ctruthy("knowledge.herb")]});
 // 退役舊段宣告保留（舊書拼裝/檢查器標示），不進新流程。
 arch("v1c01-village-herbs","branch",Ceq("choice.village","herbs"),
   [Eset("knowledge.herb"),Eset("item.motherHerbs"),Eadd("resource.herb",1),Erel("mother","closeness",1),Emem("mother","taught-herb-identification")],
   {plants:["herb-knowledge"]});
 arch("v1c01-village-pattern","branch",Ceq("choice.village","pattern"),
-  [Eset("knowledge.patternDeep"),Erel("mother","trust",1),Emem("mother","deflected-pattern-question")],
+  [Eadd("pers.curiosity",2),Eadd("pers.courage",1),Eset("knowledge.patternDeep"),Erel("mother","trust",1),Emem("mother","deflected-pattern-question")],
   {requires:[Ctruthy("knowledge.pattern")]});
 arch("v1c01-village-ashi","branch",Ceq("choice.village","ashi"),
-  [Eset("flag.ashiPromise"),Eset("item.ashiCake"),Eadd("resource.ration",1),Erel("ashi","closeness",1),Erel("ashi","trust",1),Emem("ashi","cake-promise")],
+  [Eadd("pers.compassion",1),Eadd("pers.curiosity",-1),Eset("flag.ashiPromise"),Eset("item.ashiCake"),Eadd("resource.ration",1),Erel("ashi","closeness",1),Erel("ashi","trust",1),Emem("ashi","cake-promise")],
   {plants:["ashi-cake-promise"]});
 for(const v of ["herbs","pattern","ashi"])
   arch("v1c01-village-close-"+v,"callback",Ceq("choice.village",v),[Eset("time.phase","leaving-village")]);
 arch("v1c01-activity-open","main",ALWAYS,[Eset("time.phase","mountain-day"),Eadd("time.halfDays",1)]);
-arch("v1c01-activity-chop","branch",Ceq("choice.activity","chop"),[Eset("time.spentActivity","chop")]);
-arch("v1c01-activity-gather","branch",Ceq("choice.activity","gather"),[Eset("time.spentActivity","gather")]);
-arch("v1c01-spot-chop-pine","branch",Ceq("choice.spot","chop:pine"),[Eadd("resource.wood",3)]);
-arch("v1c01-spot-chop-slope","branch",Ceq("choice.spot","chop:slope"),[Eadd("resource.wood",2),Eadd("resource.ration",1)]);
-arch("v1c01-spot-chop-herbs","branch",Ceq("choice.spot","chop:herbs"),[Eadd("resource.wood",1),Eadd("resource.herb",1),Eset("knowledge.herbDeep")],{paysOff:["herb-knowledge"],requires:[Ctruthy("knowledge.herb")]});
+arch("v1c01-activity-chop","branch",Ceq("choice.activity","chop"),[Eadd("pers.courage",1),Eadd("pers.vigor",1),Eadd("pers.curiosity",-1),Eset("time.spentActivity","chop")]);
+arch("v1c01-activity-gather","branch",Ceq("choice.activity","gather"),[Eadd("pers.wit",1),Eset("time.spentActivity","gather")]);
+arch("v1c01-spot-chop-pine","branch",Ceq("choice.spot","chop:pine"),[Eadd("pers.courage",1),Eadd("pers.vigor",1),Eadd("resource.wood",3)]);
+arch("v1c01-spot-chop-slope","branch",Ceq("choice.spot","chop:slope"),[Eadd("pers.wit",1),Eadd("resource.wood",2),Eadd("resource.ration",1)]);
+arch("v1c01-spot-chop-herbs","branch",Ceq("choice.spot","chop:herbs"),[Eadd("pers.curiosity",1),Eadd("resource.wood",1),Eadd("resource.herb",1),Eset("knowledge.herbDeep")],{paysOff:["herb-knowledge"],requires:[Ctruthy("knowledge.herb")]});
 arch("v1c01-spot-gather-tracks","branch",Ceq("choice.spot","gather:tracks"),
-  [Eadd("resource.forage",2),Eset("knowledge.beastSignDeep")],{paysOff:["beast-tracks"],requires:[Ctruthy("knowledge.beastSign")]});
-arch("v1c01-spot-gather-berries","branch",Ceq("choice.spot","gather:berries"),[Eadd("resource.forage",1),Eadd("resource.ration",1)]);
-arch("v1c01-spot-gather-herbs","branch",Ceq("choice.spot","gather:herbs"),[Eadd("resource.herb",1),Eset("knowledge.herbDeep")],{paysOff:["herb-knowledge"],requires:[Ctruthy("knowledge.herb")]});
+  [Eadd("pers.wit",2),Eadd("resource.forage",2),Eset("knowledge.beastSignDeep")],{paysOff:["beast-tracks"],requires:[Ctruthy("knowledge.beastSign")]});
+arch("v1c01-spot-gather-berries","branch",Ceq("choice.spot","gather:berries"),[Eadd("pers.compassion",1),Eadd("pers.wit",1),Eadd("resource.forage",1),Eadd("resource.ration",1)]);
+arch("v1c01-spot-gather-herbs","branch",Ceq("choice.spot","gather:herbs"),[Eadd("pers.curiosity",1),Eadd("resource.herb",1),Eset("knowledge.herbDeep")],{paysOff:["herb-knowledge"],requires:[Ctruthy("knowledge.herb")]});
 // 主幹基本事實：獸跡基本判讀全路徑送達，草坡獸跡只加深。
 arch("v1c01-activity-spine-signs","main",ALWAYS,[Eset("knowledge.beastSign")],{plants:["beast-tracks"]});
 arch("v1c01-activity-close","main",ALWAYS,[Eset("time.phase","returning-dusk")]);
@@ -568,12 +596,12 @@ arch("v1c01-ruins-spine-prints","main",ALWAYS,
   [Eset("item.ashiWhistle"),Erel("ashi","closeness",1),Emem("ashi","whistle-found")],{plants:["ashi-whistle"]});
 arch("v1c01-ruins-spine-array","main",ALWAYS,[Eset("knowledge.array")],{plants:["fragment-array"]});
 arch("v1c01-ruins-linger-meal","branch",Ceq("choice.clue","meal"),
-  [Erel("mother","closeness",1),Emem("mother","lingered-kitchen")],{requires:[Ctruthy("item.motherDryFood")]});
+  [Eadd("pers.compassion",1),Erel("mother","closeness",1),Emem("mother","lingered-kitchen")],{requires:[Ctruthy("item.motherDryFood")]});
 arch("v1c01-ruins-linger-prints","branch",Ceq("choice.clue","prints"),
-  [Erel("ashi","closeness",1),Emem("ashi","lingered-prints")],
+  [Eadd("pers.compassion",1),Eadd("pers.courage",1),Erel("ashi","closeness",1),Emem("ashi","lingered-prints")],
   {paysOff:["ashi-whistle"],requires:[Ctruthy("item.ashiWhistle")]});
 arch("v1c01-ruins-linger-array","branch",Ceq("choice.clue","array"),
-  [Eset("knowledge.arrayDeep")],{paysOff:["fragment-array"],requires:[Ctruthy("knowledge.array")]});
+  [Eadd("pers.curiosity",2),Eset("knowledge.arrayDeep")],{paysOff:["fragment-array"],requires:[Ctruthy("knowledge.array")]});
 // 退役舊段宣告保留，不進新流程。
 arch("v1c01-ruins-clue-meal","branch",Ceq("choice.clue","meal"),
   [Eadd("resource.ration",1),Eset("item.motherDryFood"),Emem("mother","left-dry-food")]);
@@ -599,12 +627,12 @@ arch("v1c01-ruins-fragment-plain","reaction",Call(Cne("choice.village","pattern"
   [Eset("item.fragment")],{plants:["fragment-array"],missed:["collar-pattern"]});
 arch("v1c01-ruins-resolve","main",ALWAYS,[Eset("flag.searchingForMother")],{requires:[Ctruthy("item.fragment")]});
 arch("v1c01-beast-open","main",ALWAYS,[Eset("time.phase","creek-night"),Eadd("time.halfDays",1)],{plants:["xiaohui-care"]});
-arch("v1c01-beast-bandage","branch",Ceq("choice.beast","bandage"),[
+arch("v1c01-beast-bandage","branch",Ceq("choice.beast","bandage"),[Eadd("pers.compassion",1),Eadd("pers.wit",1),
   {type:"when",when:{key:"resource.herb",op:"gt",value:0},
    then:[Eadd("resource.herb",-1),Eset("flag.bandageHerbs")],
    else:[Eset("flag.woundHeat")]},
   Erel("xiaohui","trust",2),Erel("xiaohui","closeness",1),Emem("xiaohui","bandaged")]);
-arch("v1c01-beast-share","branch",Ceq("choice.beast","share"),[
+arch("v1c01-beast-share","branch",Ceq("choice.beast","share"),[Eadd("pers.compassion",2),Eadd("pers.vigor",-1),Eadd("pers.wit",-1),
   {type:"when",when:Call(Ceq("choice.village","ashi"),{key:"resource.ration",op:"gt",value:0}),
    then:[Eadd("resource.ration",-1),Eset("flag.shareSource","ashi")],
    else:[{type:"when",when:{key:"resource.forage",op:"gt",value:0},
@@ -613,7 +641,7 @@ arch("v1c01-beast-share","branch",Ceq("choice.beast","share"),[
        then:[Eadd("resource.ration",-1),Eset("flag.shareSource","ration")],
        else:[Eset("flag.shareSource","ration")]}]}]},
   Eset("flag.woundHeat"),Erel("xiaohui","trust",1),Erel("xiaohui","closeness",2),Emem("xiaohui","shared-food")]);
-arch("v1c01-beast-warm","branch",Ceq("choice.beast","warm"),[
+arch("v1c01-beast-warm","branch",Ceq("choice.beast","warm"),[Eadd("pers.compassion",1),Eadd("pers.wit",-1),
   {type:"when",when:{key:"resource.wood",op:"gt",value:0},
    then:[Eadd("resource.wood",-1),Eset("flag.warmSource","wood")],
    else:[Eset("flag.warmSource","twigs")]},
@@ -636,14 +664,14 @@ arch("v1c01-beast-wound-heat","main",WOUND_SHOWN,[]);
 arch("v1c01-beast-wound-herbs","reaction",WOUND_SHOWN,[],
   {paysOff:["herb-knowledge"],requires:[Ctruthy("knowledge.herb")]});
 arch("v1c01-beast-wash","branch",Ceq("choice.herb","wash"),
-  [Eset("flag.woundCareDone"),Eset("flag.woundHeat",false),Erel("xiaohui","trust",1)],{paysOff:["xiaohui-care"]});
+  [Eadd("pers.wit",1),Eadd("pers.compassion",1),Eset("flag.woundCareDone"),Eset("flag.woundHeat",false),Erel("xiaohui","trust",1)],{paysOff:["xiaohui-care"]});
 arch("v1c01-beast-night","main",
   Cany(Ceq("choice.night","wait"),Ctruthy("choice.battle"),Ctruthy("choice.equipment"),Ctruthy("progress.completed"),
        Call(Ctruthy("choice.beast"),Cnin("death.id",["002","003"]))),
   [Eset("time.phase","creek-deep-night")]);
 arch("v1c01-beast-dawn","branch",
   Cany(Ceq("choice.night","wait"),Ctruthy("choice.battle"),Ctruthy("choice.equipment"),Ctruthy("progress.completed")),
-  [Eset("time.phase","dawn"),Eadd("time.halfDays",1),Eset("flag.nightDone")]);
+  [Eadd("pers.wit",1),Eadd("pers.courage",-1),Eset("time.phase","dawn"),Eadd("time.halfDays",1),Eset("flag.nightDone")]);
 arch("v1c01-battle-open","main",NOT_CREEK_DEATH,[Eset("time.phase","mountain-road"),Eadd("time.halfDays",1)]);
 for(const care of ["bandage","share","warm"])
   arch("v1c01-battle-echo-"+care,"reaction",Call(Ceq("choice.beast",care),NOT_CREEK_DEATH),[],{paysOff:["xiaohui-care"]});
@@ -658,9 +686,9 @@ arch("v1c01-reward-spine-pattern","main",DEATH_FREE,
   [Eset("knowledge.bracerPattern")],
   {plants:["bracer-pattern"],paysOff:["collar-pattern"],requires:[Ctruthy("knowledge.pattern")]});
 arch("v1c01-reward-blade","branch",Call(Ceq("choice.equipment","blade"),DEATH_FREE),
-  [Eset("item.equipment","blade")]);
+  [Eadd("pers.courage",1),Eadd("pers.compassion",-1),Eset("item.equipment","blade")]);
 arch("v1c01-reward-bracer-worn","branch",Call(Ceq("choice.equipment","bracer"),DEATH_FREE),
-  [Eset("item.equipment","bracer")],{paysOff:["bracer-pattern"],requires:[Ctruthy("knowledge.bracerPattern")]});
+  [Eadd("pers.wit",1),Eadd("pers.courage",-1),Eset("item.equipment","bracer")],{paysOff:["bracer-pattern"],requires:[Ctruthy("knowledge.bracerPattern")]});
 arch("v1c01-reward-bracer-depth","callback",
   Call(Ceq("choice.equipment","bracer"),Ctruthy("knowledge.patternDeep"),DEATH_FREE),[],
   {paysOff:["collar-pattern","bracer-pattern"],
@@ -741,6 +769,11 @@ const CHAPTER1_STATE_BUDGET={
   "item.ashiWhistle":{setter:"廢墟主幹段（灰燼裡撿到，全路徑）",checker:"客棧打聽段、第二章保管段",payoff:"認人憑據",expiry:"遺失/交出時失效（本章不發生）"},
   "item.motherDryFood":{setter:"廢墟主幹段（灶邊乾糧包，全路徑）",checker:"客棧繩結段、分食來源",payoff:"母親預先留的糧",expiry:"吃完失效（資源另計）"},
   "item.motherHerbs":{setter:"陪母親練辨藥後母親給的藥草束",checker:"客棧換藥段",payoff:"帶著的藥草",expiry:"用完失效（資源另計）"},
+  "pers.courage":{setter:"玩家選擇的效果（藏人/裝備/日常等）",checker:"卷軸稱號、戰棋士氣、結局方向句",payoff:"怯懦—莽撞的定性段位；影響戰棋與後續反應資格",expiry:"本世不失效"},
+  "pers.compassion":{setter:"玩家選擇的效果（照顧小灰/藏人/留下修屋頂等）",checker:"卷軸稱號、結局方向句",payoff:"冷漠—俠義的定性段位",expiry:"本世不失效"},
+  "pers.wit":{setter:"玩家選擇的效果（採集/看獸跡/打聽等）",checker:"卷軸稱號、戰棋先手",payoff:"遲鈍—多疑的定性段位",expiry:"本世不失效"},
+  "pers.curiosity":{setter:"玩家選擇的效果（練辨藥/追問紋路/描記焦痕等）",checker:"卷軸稱號、結局方向句",payoff:"安分—追根究底的定性段位",expiry:"本世不失效"},
+  "pers.vigor":{setter:"玩家選擇的效果（砍柴/練功/幫工/分食/省錢餓肚子等）",checker:"卷軸稱號、戰棋生命上限",payoff:"孱弱—筋骨強健的定性段位；影響戰棋生命",expiry:"本世不失效"},
   "flag.ashiPromise":{setter:"把空檔留給阿石、收下糕餅",checker:"廢墟/分食/客棧糕餅回響段",payoff:"傍晚一起吃的約定",expiry:"兌現時失效（本卷未兌現）"}
 };
 // 知識矩陣（規程 §2）：第一章關鍵事實誰知道、來源為何。
@@ -952,6 +985,7 @@ function deriveChapter1State(choices){
     flags,relations:relationsFromTypedState(s),
     shareSource:s["flag.shareSource"],warmSource:s["flag.warmSource"],
     bandageHerbs:Boolean(s["flag.bandageHerbs"]),woundHeat:Boolean(s["flag.woundHeat"]),
+    personality:{courage:s["pers.courage"]||0,compassion:s["pers.compassion"]||0,wit:s["pers.wit"]||0,curiosity:s["pers.curiosity"]||0,vigor:s["pers.vigor"]||0},
     typedState:s,segmentIds:sim.ids
   };
 }

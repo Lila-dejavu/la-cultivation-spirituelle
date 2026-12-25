@@ -6,6 +6,7 @@ function defaultState(){
     version:VERSION,node:"title",resumeNode:null,started:false,completed:false,completedChapter2:false,innBattleResult:null,battleKind:"wolves",
     activity:null,activityDone:[],clues:[],spotDetails:[],clueDetails:[],bond:0,
     choices:{},flags:{},relations:defaultRelations(),memoryTags:{},timeState:{phase:null,halfDays:0,spentActivity:null},foreshadowState:{},appliedSegments:[],journal:[],unlocked:[],
+    personality:{courage:0,compassion:0,wit:0,curiosity:0,vigor:0},innDays:[],streetBuy:null,
     resources:{wood:0,forage:0,herb:0,ration:1,silver:0},
     equipment:null,stats:{maxHp:34,atk:12,def:3},
     battleWins:0,wounds:0,battleLosses:0,deathId:null,checkpoint:null,updatedAt:null,storyLog:[],bookSavedKey:null
@@ -57,7 +58,7 @@ function normalizeStoryLog(log){
     }
     if(event.t==="scene"){insertScene(event.scene);continue;}
     if(event.t==="choice"){
-      insertScene(chapter1ChoiceScene(event.key)||({ask:"c2ask",guest:"c2night",depart:"c2dawn"})[event.key]||null);
+      insertScene(chapter1ChoiceScene(event.key)||({ask:"c2ask",guest:"c2night",depart:"c2dawn",innDay1:"c2days",innDay2:"c2days",innDay3:"c2days",streetBuy:"c2street"})[event.key]||null);
       if(choiceKeys.has(event.key))continue;
       choiceKeys.add(event.key);out.push(event);continue;
     }
@@ -141,7 +142,7 @@ function normalizeSave(parsed){
       .replace("你的選擇：查看了地面的焦痕","你的選擇：在焦痕前停留最久");
   }
   const nodeOrder=["title","village","activity","ruins","beast","battleIntro","battle","reward","town","ending",
-    "ch2inn","ch2ask","ch2street","ch2night","ch2battleIntro","ch2dawn","ch2ending"];
+    "ch2inn","ch2ask","ch2days","ch2street","ch2night","ch2battleIntro","ch2dawn","ch2ending"];
   const nodeIdx=nodeOrder.indexOf(parsed.node);
   const villageEvent=migratedLog.find(e=>e.t==="choice"&&e.key==="village");
   const villageDetail=(villageEvent&&villageEvent.detailId)
@@ -178,10 +179,24 @@ function normalizeSave(parsed){
   }
   // 回主選單不覆寫進度：resumeNode 保存離開前的節點；舊存檔若已停在 title，
   // 依完成狀態推回可繼續的節點，不讓進度變成死路。
+  const innDays=(Array.isArray(parsed.innDays)?parsed.innDays:[]).filter(a=>["help","gossip","train","herb"].includes(a)).slice(0,3);
+  let personality=(parsed.personality&&typeof parsed.personality==="object")?{...base.personality,...parsed.personality}:null;
+  if(!personality){
+    personality={...base.personality};
+    if(parsed.started){
+      try{
+        const simPath=storyPathFromLog(migratedLog,choices,parsed.completed,parsed.completedChapter2);
+        simPath.innDays=[innDays[0]||null,innDays[1]||null,innDays[2]||null];
+        simPath.streetBuy=parsed.streetBuy||null;
+        const sim=simulateStoryPath(simPath);
+        for(const axis of Object.keys(personality))personality[axis]=sim.state["pers."+axis]||0;
+      }catch(e){}
+    }
+  }
   const resumeNode=(parsed.resumeNode&&parsed.resumeNode!=="title")?parsed.resumeNode:
     (parsed.node&&parsed.node!=="title")?parsed.node:
     parsed.completedChapter2?"ch2ending":parsed.completed?"ending":parsed.deathId?"death":parsed.started?"village":null;
-  return {...base,...parsed,version:VERSION,activity,resumeNode,
+  return {...base,...parsed,version:VERSION,activity,resumeNode,personality,innDays,streetBuy:parsed.streetBuy||null,
     resources,relations,memoryTags,
     timeState:{...base.timeState,...(parsed.timeState||{})},foreshadowState,
     appliedSegments,
@@ -206,7 +221,7 @@ function saveState(message){
   if(message)showToast(message);
 }
 function unlockStory(id){
-  const valid=["village","activity","ruins","beast","battleBefore","battleAfter","town","c2inn","c2ask","c2street","c2night","c2battle","c2dawn"];
+  const valid=["village","activity","ruins","beast","battleBefore","battleAfter","town","c2inn","c2ask","c2days","c2street","c2night","c2battle","c2dawn"];
   if(valid.includes(id)&&!state.unlocked.includes(id)){
     state.unlocked.push(id);saveState();
   }
@@ -241,6 +256,10 @@ function applySegmentEffectsToState(segmentId){
   for(const [key,def] of Object.entries(STORY_STATE_SCHEMA.keys))
     if(!(key in typed))typed[key]=cloneData(def.initial);
   typed["choice.ask"]=path.ask;typed["choice.guest"]=path.guest;
+  typed["choice.innDay1"]=(path.innDays||[])[0]||null;typed["choice.innDay2"]=(path.innDays||[])[1]||null;
+  typed["choice.innDay3"]=(path.innDays||[])[2]||null;typed["choice.streetBuy"]=path.streetBuy||null;
+  for(const axis of ["courage","compassion","wit","curiosity","vigor"])
+    typed["pers."+axis]=(state.personality&&state.personality[axis])||0;
   typed["choice.depart"]=path.depart;typed["choice.innBattle"]=path.innBattle;
   typed["progress.completedChapter2"]=Boolean(state.completedChapter2);
   typed["resource.wood"]=state.resources.wood||0;
@@ -281,6 +300,8 @@ function applySegmentEffectsToState(segmentId){
     "item.motherMedicine":"motherMedicine"};
   for(const [key,flag] of Object.entries(flagMap))if(typed[key])state.flags[flag]=true;
   for(const key of Object.keys(typed))if(key.startsWith("flag."))state.flags[key.slice(5)]=typed[key];
+  state.personality=state.personality||{courage:0,compassion:0,wit:0,curiosity:0,vigor:0};
+  for(const axis of Object.keys(state.personality))state.personality[axis]=typed["pers."+axis]||0;
   state.relations=relationsFromTypedState(typed);
   state.memoryTags={};
   for(const char of Object.keys(STORY_RELATIONS))state.memoryTags[char]=typed["memory."+char]||[];

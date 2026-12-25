@@ -88,14 +88,15 @@ function viewBattle(){
   const objective=inn?"護送到左側金色「出口」巷口":"擊退狼群，保護小灰";
   const guestInBattle=battle.units.some(u=>u.id==="guest");
   const boardObjective=inn
-    ?`護送柳娘${guestInBattle?"與客人":""}到左側巷口出口｜紅色是搜查者`
+    ?`護送柳娘${guestInBattle?"與藏起的客人（線索）":""}到左側巷口｜紅色搜查者先抓護送對象`
     :"擊退紅色狼群，保護清河與小灰";
   const legend=inn
     ?`<span><i class="legend-swatch exit"></i>巷口出口</span><span><i class="legend-swatch table"></i>桌椅・防禦+2</span><span><i class="legend-swatch wall"></i>牆壁・不可過</span><span><i class="legend-swatch floor"></i>木地板</span>`
     :`<span><i class="legend-swatch forest"></i>樹林・防禦+2</span><span><i class="legend-swatch stream"></i>溪流・移動2</span><span><i class="legend-swatch rock"></i>岩石・不可過</span><span><i class="legend-swatch path"></i>山路</span>`;
   const selFaction=selected?(selected.side==="enemy"?"敵方":selected.escort?"護送對象":"我方"):"";
   return `<section class="scene battle-scene">
-    <article class="card story battle-head"><div class="kicker">${inn?"第二章・客棧夜襲":"第一章・山路戰棋"}</div><h2>${objective}</h2>${statusTags()}
+    <article class="card story battle-head"><div class="kicker">${inn?"第二章・客棧夜襲":"第一章・山路戰棋"}</div><h2>${objective}</h2>
+    <div class="status-row" aria-label="戰鬥狀態">${battle.units.filter(u=>u.side==="ally"&&!u.escaped).map(u=>`<span class="tag">${u.escort?"護・":""}${esc(u.short)} 生命 <strong>${Math.max(0,u.hp)}/${u.maxHp}</strong></span>`).join("")}<span class="tag">銅錢 <strong>${state.resources.silver||0} 文</strong></span></div>
     <p class="muted"><span class="phase-chip ${battle.phase}">${battle.phase==="player"?"我方行動":"敵方行動"}</span> 第 ${battle.turn} 回合。${inn?"把柳娘"+(state.flags.guestHidden?"與藏起的客人":"")+"護送到左側金色出口，或擊退全部搜查者。點我方看綠色可移動範圍，再點綠格移動；點搜查者看他的紅色可移動範圍。護送對象不攻擊。":"樹林防禦 +2，溪流與樹林移動消耗 2，岩石不可通過。點清河或小灰看綠色可移動範圍，再點綠格移動；點狼看牠的紅色可移動範圍。"}</p></article>
     <div class="battle-layout" style="margin-top:1rem">
       <div class="board-wrap"><div class="board-objective">${boardObjective}</div><div class="board ${inn?"board-inn":"board-wild"}" style="background-image:url('assets/${inn?"board-inn":"board-wild"}.svg')" role="grid" aria-label="戰棋盤">${tiles.join("")}</div>
@@ -103,6 +104,7 @@ function viewBattle(){
       <aside class="card battle-panel">
         <h3>${selected?esc(selected.name):"選擇我方單位"}${selected?` <span class="faction-tag ${selected.side==="enemy"?"enemy":selected.escort?"escort":"ally"}">${selFaction}</span>`:""}</h3>
         ${selected?`<div class="sel-hpbar"><i class="${selected.hp/selected.maxHp<.35?"low":""}" style="width:${clamp(selected.hp/selected.maxHp*100,0,100)}%"></i></div>`:""}
+        ${selected?`<div class="identity-card"><strong>${esc(selected.name)}是誰</strong><p>${esc(unitIdentity(selected).who)}</p><p><strong>${selected.side==="enemy"?"他想要什麼":"他的目標"}</strong>：${esc(unitIdentity(selected).intent)}</p></div>`:`<p class="muted">點任何單位，看他是誰、為什麼在這裡、想要什麼。</p>`}
         <p class="muted">${selected?`生命 ${selected.hp}/${selected.maxHp}・攻擊 ${selected.atk}・防禦 ${selected.def}・移動力 ${selected.move} 格${selected.escort?"・護送對象，移到金色出口即安全":""}${selected.warned?"・被警告，下次攻擊降低":""}${selected.stunned?"・暈眩中":""}${selected.side==="enemy"?"":selected.acted?"・本回合已行動":selected.moved?"・已移動，可行動":"・可移動"}`:inn?"點選清河、小灰或金色名牌的護送對象看可移動範圍；點紅色名牌的搜查者看他的可移動範圍。":"點選青色名牌的清河或小灰看可移動範圍；點紅色名牌的狼看牠的可移動範圍。移動後仍可攻擊或使用技能。"}</p>
         <div class="action-grid">
           <button class="action-btn ${battle.mode==="attack"?"active":""}" type="button" data-battle-action="attack" ${canAct&&selected.atk>0?"":"disabled"}>攻擊</button>
@@ -112,6 +114,8 @@ function viewBattle(){
         </div>
         ${selected?.id==="hero"?`<p class="muted">技能：點「呼吸法／碎塊」後，綠圈是可回復的自己或相鄰小灰（回復 ${battle.breathHeal||8} 點，冷卻 ${battle.breathCd} 回合），紫圈是 3 格內可用碎塊微光的敵人（6 點傷害並暈眩，剩 ${battle.fragmentUses} 次）。</p>`:""}
         ${selected?.id==="beast"?`<p class="muted">小灰很弱小，但提醒警告能讓紫圈內一個敵人下次攻擊 -3。牠也能咬擊相鄰敵人。</p>`:""}
+        ${battle.buffNotes&&battle.buffNotes.length?`<p class="muted"><strong>這一世的累積</strong><br>${battle.buffNotes.map(esc).join("<br>")}</p>`:""}
+        <p class="muted">攻擊只打相鄰格，斜角不算相鄰（六角格看共邊）。綠色範圍是可移動格，點綠格移動。</p>
         <h3>戰況</h3><div class="log" aria-live="polite">${battle.log.slice(-8).map(l=>`<p>${esc(l)}</p>`).join("")}</div>
         <div class="menu"><button class="ghost-btn" type="button" data-battle-action="retry">重新開始戰鬥</button></div>
       </aside>
@@ -224,7 +228,7 @@ function onBattleAction(action){
   if(action==="attack"){
     battle.mode="attack";
     battle.targets=attackTargets(selected);
-    if(!battle.targets.length)showToast("攻擊範圍內沒有敵人。");
+    if(!battle.targets.length)showToast("相鄰格沒有敵人。斜角不算相鄰，要走到共邊的格子旁邊。");
     refreshBattle();return;
   }
   if(action==="skill"){

@@ -1,6 +1,6 @@
 // 作者路線檢查器（開發用，非玩家功能）：條件/效果、目前狀態還差什麼、反查、
 // 可達性、槽位預算、伏筆台帳與一致性警告。玩家卷軸仍只有模糊定性紀錄。
-// 入口：標題畫面「作者檢查器（開發用）」或網址加 ?checker=1。
+// 入口：網址加 ?dev=1（玩家首頁不出現，避免劇透）。
 "use strict";
 function chapter1CheckerData(currentState){
   const schema=CHAPTER1_STATE_SCHEMA;
@@ -93,6 +93,7 @@ function storyCheckerViewData(){
     "choice.battle":"戰棋戰鬥結果","progress.scene":"流程推進","progress.completed":"流程推進","death.id":"死亡觸發",
     "choice.ask":"玩家選擇・後堂追問哪一邊","choice.guest":"玩家選擇・後門敲門",
     "choice.depart":"玩家選擇・天亮留或走","choice.innBattle":"客棧夜襲戰棋結果",
+    "choice.innDay1":"玩家選擇・客棧空檔一","choice.innDay2":"玩家選擇・客棧空檔二","choice.innDay3":"玩家選擇・客棧空檔三","choice.streetBuy":"玩家選擇・街市花費",
     "progress.completedChapter2":"流程推進","flag.fragmentShownSearchers":"夜襲戰棋使用碎塊"
   };
   for(const [key,who] of Object.entries(choiceSetters))entry(key).setBy.push(who);

@@ -14,6 +14,7 @@ const SCROLL_SCENE_META={
   ending:{title:"第一章完",place:"第一章・客棧清晨"},
   c2inn:{title:"客棧的清晨",place:"第二章・柳娘的客棧"},
   c2ask:{title:"後堂的兩件事",place:"第二章・柳娘的客棧"},
+  c2days:{title:"客棧的空檔",place:"第二章・日子怎麼過"},
   c2street:{title:"小鎮街市",place:"第二章・山外的規矩"},
   c2night:{title:"後門的敲門聲",place:"第二章・夜裡"},
   c2battle:{title:"客棧夜襲",place:"第二章・護送撤離"},
@@ -62,12 +63,12 @@ function scrollProgressIndex(path){
   const candidates=[];
   const bump=scene=>{const i=ALL_SCENE_ORDER.indexOf(scene);if(i>=0)candidates.push(i);};
   const nodeScene={village:"village",activity:"activity",ruins:"ruins",beast:"beast",battleIntro:"battleIntro",battle:"battleIntro",reward:"reward",town:"town",ending:"ending",
-    ch2inn:"c2inn",ch2ask:"c2ask",ch2street:"c2street",ch2night:"c2night",ch2battleIntro:"c2battle",ch2dawn:"c2dawn",ch2ending:"c2dawn"};
+    ch2inn:"c2inn",ch2ask:"c2ask",ch2days:"c2days",ch2street:"c2street",ch2night:"c2night",ch2battleIntro:"c2battle",ch2dawn:"c2dawn",ch2ending:"c2dawn"};
   bump(nodeScene[state.node]);
   if(state.node==="battle"&&state.battleKind==="inn")bump("c2battle");
   for(const e of state.storyLog||[])if(e&&e.t==="scene")bump(e.scene);
   const unlockedScene={village:"village",activity:"activity",ruins:"ruins",beast:"beast",battleBefore:"battleIntro",battleAfter:"reward",town:"town",
-    c2inn:"c2inn",c2ask:"c2ask",c2street:"c2street",c2night:"c2night",c2battle:"c2battle",c2dawn:"c2dawn"};
+    c2inn:"c2inn",c2ask:"c2ask",c2days:"c2days",c2street:"c2street",c2night:"c2night",c2battle:"c2battle",c2dawn:"c2dawn"};
   for(const id of state.unlocked||[])bump(unlockedScene[id]);
   if(path.village)bump("village");
   if(path.activity||(state.activityDone||[]).length)bump("activity");
@@ -219,9 +220,21 @@ function scrollRecordEntries(){
     if(path.ask)lines.push("柳娘教了山外的規矩：不問來歷、不管閒事的人活得久。");
     add("c2ask",lines);
   }
+  if(reached("c2days")){
+    const names={help:"幫柳娘做事",gossip:"花錢打聽消息",train:"陪小灰練功",herb:"後山採藥"};
+    const days=(state.innDays&&state.innDays.length)?state.innDays:(path.innDays||[]).filter(Boolean);
+    const lines=days.length?["下午三個空檔，他把時間花在："+days.map(a=>names[a]||a).join("、")+"。"]
+      :["柳娘給了下午三個空檔自己安排，尚未決定花在哪裡。"];
+    if(state.flags.searcherIntel)lines.push("買來的消息：青紋袖口的人在鎮上，後巷通到收攤的人群。");
+    if(state.flags.innHelp)lines.push("幫柳娘做事，柳娘把他當自己人看。");
+    add("c2days",lines);
+  }
   if(reached("c2street")){
     const lines=["去街市買鹽和油，知道一碗麵十文、住一夜店四十文、僱車往東要一兩銀子。"];
     if(surpassed("c2street")||state.flags.sanxiu)lines.push("在街尾攤子聽見散修與靈石，只懂大概：修行的人用靈石買藥、買符、買消息。");
+    if(state.streetBuy==="ration")lines.push("花五十文買了兩份乾糧備路。");
+    else if(state.streetBuy==="medicine")lines.push("花六十文買了一包傷藥。");
+    else if(state.streetBuy==="save")lines.push("什麼都沒買，把錢留著上路。");
     lines.push("打聽青溪村的人，沒有消息；柳娘也沒見過其他村民。");
     add("c2street",lines);
   }
@@ -265,12 +278,37 @@ function scrollRecordEntries(){
   if(legacy.length&&entries.length)entries[entries.length-1].lines.push(...legacy);
   return entries;
 }
+function scrollProfileHtml(){
+  if(!state.started)return "";
+  const pers=state.personality||{};
+  const rows=Object.keys(PERSONALITY_AXES).map(axis=>{
+    const info=personalityLabel(axis,pers[axis]||0);
+    return `<div class="pers-row"><strong>${info.label}・${info.stageLabel}</strong><span>${esc(info.line)}</span></div>`;
+  }).join("");
+  const rel=state.relations||{};
+  const relLine=(char,label)=>{
+    const axes=STORY_RELATIONS[char]?STORY_RELATIONS[char].axes:{};
+    const trust=rel[char]&&axes.trust?axes.trust.stages[rel[char].trust||0]:"";
+    return trust?`${label}：${trust}`:"";
+  };
+  const items=[];
+  if(state.equipment)items.push(state.equipment.name);
+  if(state.flags.woodenToken)items.push("無字木牌");
+  if(state.flags.oldCloak)items.push("舊斗篷（縫著舊路引）");
+  if(state.flags.ashiWhistle)items.push("阿石的木哨");
+  if(state.flags.fragment)items.push("不知名碎塊");
+  return `<article class="scroll-entry profile-entry"><div class="meta">這一世的清河</div><h3>他成為什麼樣的人</h3>
+    ${rows}
+    <p class="muted">${esc(endingDirectionLine())}</p>
+    <p class="muted">銅錢 ${state.resources.silver||0} 文・藥草 ${state.resources.herb||0}・乾糧 ${state.resources.ration||0}・柴火 ${state.resources.wood||0}${items.length?"<br>帶著："+items.map(esc).join("、"):""}
+    <br>${[relLine("xiaohui","小灰"),relLine("liuniang","柳娘"),relLine("mother","母親"),relLine("ashi","阿石")].filter(Boolean).map(esc).join("・")}</p></article>`;
+}
 function scrollHtml(){
   const entries=scrollRecordEntries();
   if(!entries.length){
     return `<div class="sealed"><strong>卷軸還是空白的</strong><p>開始旅程後，這一世走過的場景、選擇與結果會整理在這裡。還沒走到的路，不會先攤開。</p></div>`;
   }
-  return entries.map(entry=>
+  return scrollProfileHtml()+entries.map(entry=>
     `<article class="scroll-entry"><div class="meta">${esc(entry.place)}</div><h3>${esc(entry.title)}</h3><ul class="scroll-record">${entry.lines.map(line=>`<li>${esc(line)}</li>`).join("")}</ul></article>`
   ).join("")+
   `<div class="sealed"><strong>尚未經歷的路</strong><p>後面的頁面仍是空白。等你親自走到那裡，它們才會被寫下來。</p></div>`;

@@ -78,7 +78,7 @@ h1{font-size:clamp(2.4rem,9vw,5.4rem);line-height:1.02;margin:.25rem 0 .55rem;le
 .tag strong{color:#1f4d43}
 .progress{height:.65rem;background:rgba(36,49,45,.14);border-radius:999px;overflow:hidden}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:999px}
-.toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%) translateY(150%);z-index:40;background:#24312d;color:#fff8e6;padding:.75rem 1rem;border-radius:999px;box-shadow:var(--shadow);max-width:calc(100% - 2rem);text-align:center;transition:transform .25s}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:1rem;transform:translateX(-50%) translateY(150%);z-index:40;background:#24312d;color:#fff8e6;padding:.75rem 1rem;border-radius:999px;box-shadow:var(--shadow);max-width:calc(100% - 2rem);text-align:center;transition:transform .25s}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(28,35,31,.58);display:none;align-items:flex-end;justify-content:center;padding:.7rem}
 .modal-backdrop.open{display:flex}
@@ -533,3 +533,14 @@ html,body{overflow-x:clip}
 /* 棋盤左右緣名牌往內收，右下角「敵・搜查者」不再被板緣切掉最後一字 */
 .unit-pill.edge-left{transform:translateX(-30%)}
 .unit-pill.edge-right{transform:translateX(-70%)}
+
+/* v0.5.0 示範章：範圍覆蓋不遮地形、身分卡、人格定性列 */
+.tile.range-ally::after{background:rgba(46,205,95,.15)!important;box-shadow:inset 0 0 0 2px rgba(20,160,80,.85)}
+.tile.range-enemy::after{background:rgba(220,60,50,.14)!important;box-shadow:inset 0 0 0 2px rgba(190,40,30,.8)}
+.identity-card{border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;margin:.6rem 0;background:rgba(255,252,242,.85)}
+.identity-card p{margin:.3rem 0}
+.pers-row{display:flex;gap:.7rem;flex-wrap:wrap;padding:.45rem 0;border-bottom:1px dashed var(--line)}
+.pers-row strong{min-width:7.5rem;color:#1f4d43}
+.pers-row span{color:var(--ink2)}
+.profile-entry{background:rgba(255,252,242,.6);border-radius:14px;padding:1rem}
+.choice-btn .muted{display:block;margin-top:.25rem;font-size:.9rem}
