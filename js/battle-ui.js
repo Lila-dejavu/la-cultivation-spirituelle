@@ -6,7 +6,7 @@
 // v0.4.5 棋盤去雜訊（Yujung：角色資訊把角色都擋住了，背景完全看不出來）：
 // 棋盤上只留角色＋腳下細血條＋小 HP 數字，名字/狀態改看資訊面板；地形靠畫面辨認不靠標籤。
 // v0.4.6 生成美術（Yujung：妳這到底用什麼畫的／用生成的圖重做棋盤美術）：
-// 場景底圖、角色 sprite、地形道具全是生成圖片（assets/board-*.svg、unit-*.svg、prop-*.svg），
+// 場景底圖、角色 sprite、地形道具全是生成圖片（assets/board-*.webp、unit-*.webp、prop-*.webp），
 // CSS 只剩格線、範圍覆蓋、血條與版面，不再用幾何形狀拼美術。
 // v0.4.8 範圍顯示照標準戰棋（Yujung：可以走得到就用一個可移動範圍，點敵人看敵人的）：
 // 沒選單位不顯示範圍；點我方只顯示該單位綠色可移動範圍，點敵人只顯示該敵人紅色
@@ -22,12 +22,12 @@ const TERRAIN_PROPS={F:"prop-tree",R:"prop-rock",S:"prop-stream",T:"prop-table",
 function unitSprite(unit){
   const key=unit.id.startsWith("wolf")?"wolf":unit.id.startsWith("searcher")?"searcher":unit.id;
   const file=UNIT_SPRITES[key]||UNIT_SPRITES.hero;
-  return `<img class="unit-sprite" src="assets/${file}.svg" alt="" draggable="false" onerror="this.style.display='none'">`;
+  return `<img class="unit-sprite" src="assets/${file}.webp" alt="" draggable="false" onerror="this.style.display='none'">`;
 }
 function terrainProp(t){
   const file=TERRAIN_PROPS[t];
   if(!file)return "";
-  return `<img class="terrain-prop prop-${file.slice(5)}" src="assets/${file}.svg" alt="" draggable="false" onerror="this.style.display='none'">`;
+  return `<img class="terrain-prop prop-${file.slice(5)}" src="assets/${file}.webp" alt="" draggable="false" onerror="this.style.display='none'">`;
 }
 function unitKindClass(unit){
   if(unit.id.startsWith("wolf"))return "u-wolf";
@@ -99,7 +99,7 @@ function viewBattle(){
     <div class="status-row" aria-label="戰鬥狀態">${battle.units.filter(u=>u.side==="ally"&&!u.escaped).map(u=>`<span class="tag">${u.escort?"護・":""}${esc(u.short)} 生命 <strong>${Math.max(0,u.hp)}/${u.maxHp}</strong></span>`).join("")}<span class="tag">銅錢 <strong>${state.resources.silver||0} 文</strong></span></div>
     <p class="muted"><span class="phase-chip ${battle.phase}">${battle.phase==="player"?"我方行動":"敵方行動"}</span> 第 ${battle.turn} 回合。${inn?"把柳娘"+(state.flags.guestHidden?"與藏起的客人":"")+"護送到左側金色出口，或擊退全部搜查者。點我方看綠色可移動範圍，再點綠格移動；點搜查者看他的紅色可移動範圍。護送對象不攻擊。":"樹林防禦 +2，溪流與樹林移動消耗 2，岩石不可通過。點清河或小灰看綠色可移動範圍，再點綠格移動；點狼看牠的紅色可移動範圍。"}</p></article>
     <div class="battle-layout" style="margin-top:1rem">
-      <div class="board-wrap"><div class="board-objective">${boardObjective}</div><div class="board ${inn?"board-inn":"board-wild"}" style="background-image:url('assets/${inn?"board-inn":"board-wild"}.svg')" role="grid" aria-label="戰棋盤">${tiles.join("")}</div>
+      <div class="board-wrap"><div class="board-objective">${boardObjective}</div><div class="board ${inn?"board-inn":"board-wild"}" style="background-image:url('assets/${inn?"board-inn":"board-wild"}.webp')" role="grid" aria-label="戰棋盤">${tiles.join("")}</div>
       <div class="board-legend" aria-label="地形與提示說明">${legend}<span><i class="legend-ring range-ally"></i>綠・可移動範圍</span><span><i class="legend-ring range-enemy"></i>紅・敵人可移動範圍</span><span><i class="legend-ring targetable"></i>可攻擊</span></div></div>
       <aside class="card battle-panel">
         <h3>${selected?esc(selected.name):"選擇我方單位"}${selected?` <span class="faction-tag ${selected.side==="enemy"?"enemy":selected.escort?"escort":"ally"}">${selFaction}</span>`:""}</h3>

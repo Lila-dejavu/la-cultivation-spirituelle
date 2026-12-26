@@ -1,7 +1,7 @@
 // 場景畫面渲染：標題、村莊、上山、廢墟、小灰、戰前、戰後換裝、小鎮、結尾。
 "use strict";
 function art(kind,label,sub){
-  const images={village:"assets/village.svg",ruins:"assets/ruins.svg",beast:"assets/beast.svg",wolves:"assets/wolves.svg",town:"assets/inn.svg",mountain:"assets/village.svg",title:"assets/village.svg"};
+  const images={village:"assets/village.webp",ruins:"assets/ruins.webp",beast:"assets/beast.webp",wolves:"assets/wolves.webp",town:"assets/inn.webp",mountain:"assets/village.webp",title:"assets/village.webp"};
   const src=images[kind]||images.title;
   return `<div class="scene-art"><img src="${src}" alt="" loading="lazy" decoding="async">
     <div class="scene-label"><strong>${esc(label)}</strong><span>${esc(sub)}</span></div>
@@ -51,7 +51,7 @@ function viewTitle(){
   const canContinue=state.started&&Boolean(resumeNode);
   const continueLabel=state.completedChapter2?"繼續查看第二章結尾":state.completed&&resumeNode==="ending"?"繼續第二章":"繼續旅程";
   return `<section class="hero">
-    <img class="hero-art" src="assets/village.svg" alt="青溪村清晨，母親與少年整理藥草" decoding="async">
+    <img class="hero-art" src="assets/village.webp" alt="青溪村清晨，母親與少年整理藥草" decoding="async">
     <div class="hero-copy">
       <div class="kicker">水墨・第一、二章</div>
       <h1>未竟之路</h1>
