@@ -86,6 +86,7 @@ function viewVillage(){
     ${segPlayHtml("v1c01-village-open-01")}${segPlayHtml("v1c01-village-open-02")}${segPlayHtml("v1c01-village-spine-basics")}
     <p>出門前只剩一點空檔。你把空檔花在哪裡？</p>
     ${state.choices.village?`${detailBlock(state.choices.village,segPlay(villageDeepSegmentId(chapter1PathFromState(state).village)))}
+    <p class="muted">卷軸記：清河把這個清晨記在了心裡。他成為什麼樣的人，正在一點點定下來。</p>
     <div class="menu"><button class="primary-btn" type="button" data-go="activity">背起柴刀，上山</button></div>`:`<div class="choices">
       <button class="choice-btn" type="button" data-effect="herbs" data-village-choice="陪母親練辨藥"><strong>陪母親練辨藥</strong></button>
       <button class="choice-btn" type="button" data-effect="ashi" data-village-choice="去籬笆邊找阿石"><strong>去籬笆邊找阿石</strong></button>
@@ -161,6 +162,7 @@ function viewBeast(){
   </div>`:`${detailBlock(state.choices.beast,segPlay("v1c01-beast-"+state.flags.beastCare))}
   ${segPlayHtml(state.flags.beastCare==="bandage"?(state.flags.bandageHerbs?"v1c01-beast-bandage-herbs":"v1c01-beast-bandage-dark"):state.flags.beastCare==="share"?"v1c01-beast-share-"+(state.flags.shareSource||"ration"):"v1c01-beast-warm-"+(state.flags.warmSource||"twigs"))}
   ${segPlayHtml("v1c01-beast-name")}
+  <p class="muted">卷軸記：危險時先護住弱小的——清河這一世的方向，往這裡偏了一點。</p>
   ${state.flags.woundHeat&&!state.flags.woundCareDone?segPlayHtml("v1c01-beast-wound-heat")+segPlayHtml("v1c01-beast-wound-herbs")+`
   <div class="choices">
     <button class="choice-btn" type="button" data-herb-choice="leaves"><strong>摘溪邊草葉敷上</strong></button>
@@ -240,6 +242,7 @@ function viewEnding(){
     <article class="card"><h3>你的選擇</h3><p class="muted">${state.journal.length?state.journal.map(esc).join("<br>"):"尚未記錄選擇。"}</p></article>
     <article class="card"><h3>隊友</h3><p class="muted">小灰・${bondLabel()}<br>弱小，受傷，但陪你走出大山。</p></article>
     <article class="card"><h3>裝備</h3><p class="muted">${state.equipment?esc(state.equipment.name):"尚未換裝"}<br>攻擊 ${state.stats.atk}・防禦 ${state.stats.def}・生命 ${state.stats.maxHp}</p></article>
+    ${dimsSummaryHtml()}
     ${collectionSummaryHtml()}
   </div>
   <div class="menu">
@@ -277,11 +280,15 @@ function personalitySummaryHtml(){
     return `<div class="pers-row"><strong>${info.label}・${info.stageLabel}</strong><span>${esc(info.line)}</span></div>`;
   }).join("");
 }
+// 章末五維小結算：稱號＋方向句，不顯示數字；第一章先讓玩家懂「選擇在塑造清河」。
+function dimsSummaryHtml(){
+  return `<article class="card"><h3>這一世的清河</h3>${personalitySummaryHtml()}<p>${esc(endingDirectionLine())}</p></article>`;
+}
 function collectionSummaryHtml(){
   const codex=typeof loadCodex==="function"?loadCodex():{unlocked:[]};
   const keyChoices=["village","activity","beast","equipment","ask","guest","depart"].filter(k=>state.choices[k]).length
     +(state.innDays||[]).length+(state.streetBuy?1:0);
-  return `<article class="card"><h3>本章收集</h3><p class="muted">關鍵選擇 ${keyChoices} 個・故事卷軸 ${state.unlocked.length} 頁・未竟之路圖鑑 ${codex.unlocked.length} / 100（死法）・銅錢 ${state.resources.silver||0} 文</p><p>${esc(endingDirectionLine())}</p></article>`;
+  return `<article class="card"><h3>本章收集</h3><p class="muted">關鍵選擇 ${keyChoices} 個・故事卷軸 ${state.unlocked.length} 頁・未竟之路圖鑑 ${codex.unlocked.length} / 100（死法）・銅錢 ${state.resources.silver||0} 文</p></article>`;
 }
 // ---------- 第二章畫面：段落依型別化條件選出，顯示即套用效果（每段一次） ----------
 function selectedSceneIds(scene){
@@ -428,6 +435,7 @@ function viewCh2Ending(){
   <div class="grid">
     <article class="card"><h3>你的選擇</h3><p class="muted">${state.journal.length?state.journal.map(esc).join("<br>"):"尚未記錄選擇。"}</p></article>
     <article class="card"><h3>隊友</h3><p class="muted">小灰・${bondLabel()}<br>柳娘留在客棧，是你在鎮上的依靠。</p></article>
+    ${dimsSummaryHtml()}
     ${collectionSummaryHtml()}
     <article class="card"><h3>裝備與盤纏</h3><p class="muted">${state.equipment?esc(state.equipment.name):"尚未換裝"}${state.flags.oldCloak?"・舊斗篷（補丁裡縫著舊路引）":""}${state.flags.woodenToken?"・無字木牌":""}<br>銅錢約 ${state.resources.silver||0} 文・攻擊 ${state.stats.atk}・防禦 ${state.stats.def}・生命 ${state.stats.maxHp}</p></article>
   </div>
